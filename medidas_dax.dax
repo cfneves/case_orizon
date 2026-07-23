@@ -1,0 +1,130 @@
+// ============================================================
+// MEDIDAS DAX — todas na tabela _Medidas
+// Nomes IGUAIS aos rótulos dos visuais no HTML (para saber onde usar).
+// Organizadas em pastas por ABA + descrição do visual.
+// ============================================================
+//
+// MAPA  visual  ->  medida
+// ------------------------------------------------------------
+// ABA 1 · VISÃO ESTRATÉGICA (Diretoria)
+//   KPI  Atendimentos ............ [Atendimentos] + [Var. Atendimentos (mês ant.)]
+//   KPI  SLA médio ............... [SLA médio] + [Var. SLA (p.p.)]
+//   KPI  Satisfação .............. [Satisfação] + [Var. Satisfação (p.p.)]
+//   KPI  Status operacional ...... [Status operacional]
+//   Gráf Tendência SLA/Satisf. ... [SLA médio] + [Satisfação]   (eixo Dim_Tempo[MesAno])
+//   Gráf Volume de atendimentos .. [Atendimentos]               (eixo Dim_Tempo[MesAno])
+//
+// ABA 2 · VISÃO ANALÍTICA (Gestores)
+//   KPI  Melhor unidade .......... [Melhor unidade]
+//   KPI  Pior unidade ............ [Pior unidade]
+//   KPI  Tempo médio geral ....... [Tempo médio de resolução (h)]
+//   KPI  SLA atual ............... [SLA médio]
+//   Gráf Comparativo unidades .... [Tempo médio de resolução (h)] (eixo Dim_Unidade[Unidade])
+//   Gráf Alertas de SLA .......... [SLA médio] + [Status operacional] (eixo Dim_Tempo[MesAno])
+//   Matriz Detalhamento .......... [Qtd Atendimentos] + [Tempo médio de resolução (h)] + [Ranking por tempo (unidade)]
+// ============================================================
+
+
+// ============================================================
+// PASTA: "Aba 1 · Visão Estratégica"   (fonte: Indicadores_Executivos)
+// ============================================================
+
+Atendimentos =
+SUM ( Indicadores_Executivos[Atendimentos] )
+
+Var. Atendimentos (mês ant.) =
+VAR A = [Atendimentos]
+VAR P = CALCULATE ( [Atendimentos], DATEADD ( Dim_Tempo[Data], -1, MONTH ) )
+RETURN
+    IF ( ISBLANK ( A ) || ISBLANK ( P ) || P = 0, BLANK (), DIVIDE ( A - P, P ) )
+
+SLA médio =
+AVERAGE ( Indicadores_Executivos[SLA] )
+
+Var. SLA (p.p.) =
+VAR A = [SLA médio]
+VAR P = CALCULATE ( [SLA médio], DATEADD ( Dim_Tempo[Data], -1, MONTH ) )
+RETURN
+    IF ( ISBLANK ( A ) || ISBLANK ( P ), BLANK (), A - P )
+
+Satisfação =
+AVERAGE ( Indicadores_Executivos[Satisfacao] )
+
+Var. Satisfação (p.p.) =
+VAR A = [Satisfação]
+VAR P = CALCULATE ( [Satisfação], DATEADD ( Dim_Tempo[Data], -1, MONTH ) )
+RETURN
+    IF ( ISBLANK ( A ) || ISBLANK ( P ), BLANK (), A - P )
+
+// Semáforo: < 85% Crítico · < 90% Atenção · senão OK
+Status operacional =
+IF (
+    ISBLANK ( [SLA médio] ),
+    BLANK (),
+    IF ( [SLA médio] < 0.85, "Crítico", IF ( [SLA médio] < 0.90, "Atenção", "OK" ) )
+)
+
+
+// ============================================================
+// PASTA: "Aba 2 · Visão Analítica"   (fonte: Fato_Atendimentos + Dim_Unidade)
+// OBS: a coluna da dimensão está como Dim_Unidade[Unidade]
+// ============================================================
+
+Qtd Atendimentos =
+COUNTROWS ( Fato_Atendimentos )
+
+Tempo médio de resolução (h) =
+AVERAGE ( Fato_Atendimentos[TempoResolucaoHoras] )
+
+Ranking por tempo (unidade) =
+RANKX ( ALL ( Dim_Unidade[Unidade] ), [Tempo médio de resolução (h)], , ASC, DENSE )
+
+Var. Qtd Atendimentos (mês ant.) =
+VAR A = [Qtd Atendimentos]
+VAR P = CALCULATE ( [Qtd Atendimentos], DATEADD ( Dim_Tempo[Data], -1, MONTH ) )
+RETURN
+    IF ( ISBLANK ( P ) || P = 0, BLANK (), DIVIDE ( A - P, P ) )
+
+Melhor unidade =
+VAR t = ADDCOLUMNS ( ALL ( Dim_Unidade[Unidade] ), "@t", [Tempo médio de resolução (h)] )
+RETURN
+    CONCATENATEX ( TOPN ( 1, t, [@t], ASC ), Dim_Unidade[Unidade], ", " )
+
+Pior unidade =
+VAR t = ADDCOLUMNS ( ALL ( Dim_Unidade[Unidade] ), "@t", [Tempo médio de resolução (h)] )
+RETURN
+    CONCATENATEX ( TOPN ( 1, t, [@t], DESC ), Dim_Unidade[Unidade], ", " )
+
+
+// ============================================================
+// PASTA: "...\KPIs (mês vigente)"
+// Para os CARDS de KPI mostrarem o ÚLTIMO mês (ex.: Abril = 17.000)
+// automaticamente, sem filtrar a página (o que quebraria a tendência).
+// Nos GRÁFICOS por mês, use as medidas base acima.
+// ============================================================
+
+Atendimentos (mês vigente) =
+LASTNONBLANKVALUE ( Dim_Tempo[OrdemMes], [Atendimentos] )
+
+Var. Atendimentos (mês vigente) =
+LASTNONBLANKVALUE ( Dim_Tempo[OrdemMes], [Var. Atendimentos (mês ant.)] )
+
+SLA médio (mês vigente) =
+LASTNONBLANKVALUE ( Dim_Tempo[OrdemMes], [SLA médio] )
+
+Var. SLA (mês vigente, p.p.) =
+LASTNONBLANKVALUE ( Dim_Tempo[OrdemMes], [Var. SLA (p.p.)] )
+
+Satisfação (mês vigente) =
+LASTNONBLANKVALUE ( Dim_Tempo[OrdemMes], [Satisfação] )
+
+Var. Satisfação (mês vigente, p.p.) =
+LASTNONBLANKVALUE ( Dim_Tempo[OrdemMes], [Var. Satisfação (p.p.)] )
+
+Status (mês vigente) =
+IF (
+    ISBLANK ( [SLA médio (mês vigente)] ),
+    BLANK (),
+    IF ( [SLA médio (mês vigente)] < 0.85, "Crítico",
+        IF ( [SLA médio (mês vigente)] < 0.90, "Atenção", "OK" ) )
+)

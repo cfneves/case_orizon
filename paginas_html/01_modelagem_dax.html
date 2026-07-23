@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelagem & DAX</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { padding:20px 24px 28px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:22px; margin:4px 0 2px; font-weight:600; }
+  .lead { font-size:13px; color:#8991a0; margin:6px 0 18px; max-width:90ch; line-height:1.5; }
+  .lead b { color:#5b6472; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:780px){ .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:14px 16px 16px; box-shadow:0 1px 2px rgba(20,26,37,.04); }
+  .chead { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .chead h3 { margin:0; font-size:15px; font-weight:600; }
+  .tag { font-size:11px; font-weight:700; color:#2a5bd6; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); padding:2px 8px; border-radius:20px; }
+  .sub { font-size:12.5px; color:#5b6472; margin:0 0 10px; line-height:1.5; }
+  .code { font-family:"Cascadia Code",Consolas,monospace; font-size:12px; line-height:1.55; background:#f4f6fa; border:1px solid rgba(27,35,48,.09); border-radius:6px; padding:10px 12px; overflow-x:auto; white-space:pre; color:#2a3448; margin:0; }
+  .kw { color:#2a5bd6; font-weight:600; }
+  .qb { margin-top:12px; padding-top:12px; border-top:1px solid #e7e9ee; }
+  .qb:first-of-type { margin-top:0; padding-top:0; border-top:none; }
+  .qb h4 { margin:0 0 6px; font-size:13px; }
+  .note { margin:6px 0 0; font-size:12px; color:#8991a0; line-height:1.45; }
+  .def h4 { margin:0 0 3px; font-size:13px; }
+  .def p { margin:0 0 5px; font-size:12.5px; color:#5b6472; line-height:1.45; }
+  .ex { font-family:Consolas,monospace; font-size:11.5px; color:#2a3448; background:#f4f6fa; border:1px solid rgba(27,35,48,.09); border-radius:5px; padding:5px 8px; display:block; overflow-x:auto; white-space:pre; margin-bottom:10px; }
+  .badge { font-size:10px; font-weight:700; color:#fff; background:#2a5bd6; padding:2px 7px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+  svg text { font-family:"Segoe UI",sans-serif; }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Parte 2 · Power BI &amp; Business Intelligence</div>
+  <h1>Modelagem de dados e medidas DAX</h1>
+  <p class="lead">Estrutura do modelo, conceitos aplicados e as medidas DAX construídas sobre as tabelas disponibilizadas: <b>Fato_Atendimentos</b>, <b>Dim_Unidade</b>, <b>Dim_Tempo</b> e <b>Dim_TipoAtendimento</b>.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="chead"><h3>Modelo de dados</h3><span class="tag">Q4</span></div>
+      <div style="display:flex;justify-content:center;padding:4px 0 10px;">
+        <svg viewBox="0 0 260 150" width="240" height="140" role="img" aria-label="Diagrama estrela">
+          <line x1="130" y1="75" x2="130" y2="30" stroke="#cdd2db" stroke-width="1.2"/>
+          <line x1="130" y1="75" x2="52" y2="122" stroke="#cdd2db" stroke-width="1.2"/>
+          <line x1="130" y1="75" x2="208" y2="122" stroke="#cdd2db" stroke-width="1.2"/>
+          <rect x="90" y="60" width="80" height="30" rx="4" fill="#2a5bd6"/>
+          <text x="130" y="79" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="600">Fato_Atendimentos</text>
+          <rect x="88" y="8" width="84" height="24" rx="4" fill="#fff" stroke="#e1e0d9"/>
+          <text x="130" y="23" text-anchor="middle" font-size="8.5" fill="#1b2330">Dim_Tempo</text>
+          <rect x="6" y="110" width="92" height="24" rx="4" fill="#fff" stroke="#e1e0d9"/>
+          <text x="52" y="125" text-anchor="middle" font-size="8.5" fill="#1b2330">Dim_Unidade</text>
+          <rect x="162" y="110" width="92" height="24" rx="4" fill="#fff" stroke="#e1e0d9"/>
+          <text x="208" y="125" text-anchor="middle" font-size="8" fill="#1b2330">Dim_TipoAtendimento</text>
+        </svg>
+      </div>
+      <div class="def">
+        <h4>a) Estrutura</h4><p><b>Star schema:</b> fato central no grão de um atendimento, cercada pelas dimensões. Dim_Tempo contínua e marcada como <i>Date Table</i>.</p>
+        <h4>b) Cardinalidade</h4><p><b>1:N</b> de cada dimensão (lado 1) para a fato (lado N), com filtro cruzado <b>single-direction</b>.</p>
+        <h4>c) Riscos de performance</h4><p>Bidirecional desnecessário, colunas calculadas pesadas, floco de neve, chaves em texto, ausência de calendário e DAX com iteração linha a linha.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chead"><h3>Medida × Coluna × Tabela calculada</h3><span class="tag">Q5</span></div>
+      <div class="def">
+        <h4>Medida</h4><p>Calculada em tempo de consulta, sem custo de memória, respeita o contexto de filtro.</p>
+        <code class="ex">Qtd Atendimentos = COUNTROWS(Fato_Atendimentos)</code>
+        <h4>Coluna Calculada</h4><p>Calculada no refresh, linha a linha, materializada. Ideal para segmentar/agrupar.</p>
+        <code class="ex">Faixa = IF([TempoResolucaoHoras] &gt; 24, "Fora", "Dentro")</code>
+        <h4>Tabela Calculada</h4><p>Gera uma nova tabela via DAX. Ideal para calendário e tabelas auxiliares.</p>
+        <code class="ex">Dim_Tempo = CALENDAR(DATE(2025,1,1), DATE(2025,12,31))</code>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column:1 / -1;">
+      <div class="chead"><h3>Medidas DAX</h3><span class="tag">Q6</span></div>
+      <p class="sub">Implementadas e validadas no modelo, organizadas em pastas de exibição.</p>
+      <div class="grid">
+        <div>
+          <div class="qb"><h4>Quantidade de atendimentos</h4><pre class="code">Qtd Atendimentos =
+<span class="kw">COUNTROWS</span>(Fato_Atendimentos)</pre></div>
+          <div class="qb"><h4>Tempo médio de resolução</h4><pre class="code">Tempo Medio de Resolucao (h) =
+<span class="kw">AVERAGE</span>(Fato_Atendimentos[TempoResolucaoHoras])</pre></div>
+          <div class="qb"><h4>Ranking de unidade <span class="badge">RANKX ≈ WINDOW</span></h4><pre class="code">Ranking Unidade por Tempo Medio =
+<span class="kw">RANKX</span>(
+    <span class="kw">ALL</span>(Dim_Unidade[Unidade]),
+    [Tempo Medio de Resolucao (h)],
+    , <span class="kw">ASC</span>, <span class="kw">Dense</span>)</pre>
+          <p class="note">Equivalente em DAX ao RANK() OVER do SQL.</p></div>
+        </div>
+        <div>
+          <div class="qb"><h4>Variação % vs. mês anterior</h4><pre class="code"><span class="kw">VAR</span> AtualV    = [Qtd Atendimentos]
+<span class="kw">VAR</span> AnteriorV =
+    <span class="kw">CALCULATE</span>([Qtd Atendimentos],
+        <span class="kw">DATEADD</span>(Dim_Tempo[Data], -1, <span class="kw">MONTH</span>))
+<span class="kw">RETURN</span>
+    <span class="kw">IF</span>(<span class="kw">ISBLANK</span>(AnteriorV) || AnteriorV = 0,
+       <span class="kw">BLANK</span>(),
+       <span class="kw">DIVIDE</span>(AtualV - AnteriorV, AnteriorV))</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultas SQL</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { padding:20px 24px 28px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:22px; margin:4px 0 2px; font-weight:600; }
+  .lead { font-size:13px; color:#8991a0; margin:6px 0 18px; max-width:90ch; line-height:1.5; }
+  .lead b { color:#5b6472; }
+  .grid { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:14px 16px 16px; box-shadow:0 1px 2px rgba(20,26,37,.04); }
+  .chead { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .chead h3 { margin:0; font-size:15px; font-weight:600; }
+  .tag { font-size:11px; font-weight:700; color:#2a5bd6; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); padding:2px 8px; border-radius:20px; }
+  .sub { font-size:12.5px; color:#5b6472; margin:0 0 10px; line-height:1.5; }
+  .code { font-family:"Cascadia Code",Consolas,monospace; font-size:12px; line-height:1.55; background:#f4f6fa; border:1px solid rgba(27,35,48,.09); border-radius:6px; padding:10px 12px; overflow-x:auto; white-space:pre; color:#2a3448; margin:0; }
+  .kw { color:#2a5bd6; font-weight:600; }
+  .qb { margin-top:12px; padding-top:12px; border-top:1px solid #e7e9ee; }
+  .qb:first-of-type { margin-top:0; padding-top:0; border-top:none; }
+  .qb h4 { margin:0 0 6px; font-size:13px; }
+  .note { margin:6px 0 0; font-size:12px; color:#8991a0; line-height:1.45; }
+  .wf { font-size:10px; font-weight:700; color:#fff; background:#2a5bd6; padding:2px 7px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+  .wfnote { margin:8px 0 0; font-size:12px; line-height:1.5; color:#5b6472; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); border-left:3px solid #2a5bd6; border-radius:5px; padding:8px 10px; }
+  .wfnote code { font-family:Consolas,monospace; color:#2a5bd6; background:#f4f6fa; padding:1px 4px; border-radius:3px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:right; font-size:12px; font-weight:600; color:#8991a0; padding:4px 6px 6px; border-bottom:1px solid rgba(27,35,48,.09); }
+  th:first-child { text-align:left; }
+  td { text-align:right; padding:5px 6px; border-bottom:1px solid #e7e9ee; }
+  td:first-child { text-align:left; font-weight:600; }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Parte 1 · Análise de Dados e SQL</div>
+  <h1>Consultas SQL</h1>
+  <p class="lead">Três consultas sobre a base transacional <b>Atendimento</b>: agregação por unidade, filtro pela média geral e ranqueamento com <i>window function</i>.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="chead"><h3>Consultas SQL</h3><span class="tag">Q1 · Q2 · Q3</span></div>
+      <div class="qb">
+        <h4>1 · Atendimentos e tempo médio por unidade</h4>
+        <pre class="code"><span class="kw">SELECT</span>
+    Unidade,
+    <span class="kw">COUNT</span>(AtendimentoID)     <span class="kw">AS</span> QtdAtendimentos,
+    <span class="kw">AVG</span>(TempoResolucaoHoras) <span class="kw">AS</span> TempoMedio
+<span class="kw">FROM</span> Atendimento
+<span class="kw">GROUP BY</span> Unidade
+<span class="kw">ORDER BY</span> QtdAtendimentos <span class="kw">DESC</span>;</pre>
+      </div>
+      <div class="qb">
+        <h4>2 · Unidades acima da média geral</h4>
+        <pre class="code"><span class="kw">SELECT</span>
+    Unidade,
+    <span class="kw">AVG</span>(TempoResolucaoHoras) <span class="kw">AS</span> TempoMedio
+<span class="kw">FROM</span> Atendimento
+<span class="kw">GROUP BY</span> Unidade
+<span class="kw">HAVING</span> <span class="kw">AVG</span>(TempoResolucaoHoras) &gt;
+       (<span class="kw">SELECT</span> <span class="kw">AVG</span>(TempoResolucaoHoras)
+          <span class="kw">FROM</span> Atendimento);</pre>
+        <p class="note">Média geral = 17h. Retorna apenas Blumenau (30h).</p>
+      </div>
+      <div class="qb">
+        <h4>3 · Ranking por tempo dentro de cada unidade <span class="wf">WINDOW FUNCTION</span></h4>
+        <pre class="code"><span class="kw">SELECT</span>
+    Unidade, AtendimentoID, TempoResolucaoHoras,
+    <span class="kw">RANK</span>() <span class="kw">OVER</span> (
+        <span class="kw">PARTITION BY</span> Unidade
+        <span class="kw">ORDER BY</span> TempoResolucaoHoras <span class="kw">DESC</span>
+    ) <span class="kw">AS</span> RankingTempo
+<span class="kw">FROM</span> Atendimento;</pre>
+        <div class="wfnote"><b>Aqui está a window function:</b> <code>RANK() OVER (PARTITION BY … ORDER BY …)</code>. O <code>PARTITION BY&nbsp;Unidade</code> reinicia o ranking a cada unidade; o <code>ORDER BY&nbsp;… DESC</code> coloca o maior tempo como 1º. <code>RANK()</code> preserva empates. Equivalente em DAX: <code>RANKX</code>.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chead"><h3>Resultado esperado</h3><span class="tag">AMOSTRA</span></div>
+      <p class="sub">Saída das consultas sobre os cinco registros de exemplo.</p>
+      <table>
+        <thead><tr><th>Unidade</th><th>Qtd</th><th>Tempo médio</th></tr></thead>
+        <tbody>
+          <tr><td>Florianópolis</td><td>2</td><td>16h</td></tr>
+          <tr><td>Joinville</td><td>2</td><td>11,5h</td></tr>
+          <tr><td>Blumenau</td><td>1</td><td>30h</td></tr>
+        </tbody>
+      </table>
+      <p class="sub" style="margin-top:12px;"><b>Q2:</b> média geral 17h → só Blumenau (30h) acima. <b>Q3:</b> ranking reinicia por unidade, do maior tempo (1º) ao menor.</p>
+    </div>
+  </div>
+</div>
+</body></html>

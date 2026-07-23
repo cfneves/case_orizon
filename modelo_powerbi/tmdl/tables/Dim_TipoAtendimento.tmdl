@@ -1,0 +1,15 @@
+table Dim_TipoAtendimento
+	lineageTag: a5a1dbea-e79d-4e80-bc35-f1c4fc1e80bc
+
+	column TipoAtendimento
+		lineageTag: bae5db57-ffef-42ef-b377-3220a7aad7ad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [TipoAtendimento]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_TipoAtendimento = calculated
+		mode: import
+		source = DATATABLE("TipoAtendimento", STRING, {{"Consulta"},{"Exame"}})
+

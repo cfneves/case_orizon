@@ -1,0 +1,65 @@
+table Fato_Atendimentos
+	lineageTag: 1011145e-aef6-490e-91d0-77b39b02babe
+
+	column AtendimentoID
+		formatString: 0
+		lineageTag: a816c606-1d81-485b-b694-686d912b2dbb
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [AtendimentoID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DataAtendimento
+		formatString: General Date
+		lineageTag: 3b654df1-e130-418f-941a-6ae156b5f23e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DataAtendimento]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidade
+		lineageTag: aebf0a75-bcb1-4864-987d-998a438d4aad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unidade]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TipoAtendimento
+		lineageTag: 42082f97-a1ec-425f-aeb8-b554162ab291
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [TipoAtendimento]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TempoResolucaoHoras
+		formatString: 0
+		lineageTag: 6f3df6b1-f6c2-4e32-8d6b-ef66e785b8e8
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [TempoResolucaoHoras]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fato_Atendimentos = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "AtendimentoID", INTEGER,
+				    "DataAtendimento", DATETIME,
+				    "Unidade", STRING,
+				    "TipoAtendimento", STRING,
+				    "TempoResolucaoHoras", INTEGER,
+				    {
+				        { 1, "2025-01-10", "Florianópolis", "Consulta", 12 },
+				        { 2, "2025-01-15", "Florianópolis", "Exame", 20 },
+				        { 3, "2025-02-03", "Joinville", "Consulta", 8 },
+				        { 4, "2025-02-20", "Blumenau", "Consulta", 30 },
+				        { 5, "2025-03-10", "Joinville", "Exame", 15 }
+				    }
+				)
+

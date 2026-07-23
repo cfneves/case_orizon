@@ -1,0 +1,6 @@
+AtendimentoID,DataAtendimento,Unidade,TipoAtendimento,TempoResolucaoHoras
+1,2025-01-10,Florianópolis,Consulta,12
+2,2025-01-15,Florianópolis,Exame,20
+3,2025-02-03,Joinville,Consulta,8
+4,2025-02-20,Blumenau,Consulta,30
+5,2025-03-10,Joinville,Exame,15

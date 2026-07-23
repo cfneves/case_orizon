@@ -1,0 +1,502 @@
+<title>Case Técnico — Analista de Indicadores II</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page:           #f9f9f7;
+    --surface:        #fcfcfb;
+    --surface-raised: #ffffff;
+    --ink:            #0b0b0b;
+    --ink-2:          #52514e;
+    --ink-muted:      #898781;
+    --grid:           #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --series-1:       #2a78d6; /* blue   */
+    --series-2:       #eb6834; /* orange */
+    --series-3:       #1baf7a; /* aqua   */
+    --good:           #0ca30c;
+    --warning:        #fab219;
+    --warning-text:   #8a6200;
+    --critical:       #d03b3b;
+    --accent-wash:    #eaf1fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page:           #0d0d0d;
+      --surface:        #1a1a19;
+      --surface-raised: #212120;
+      --ink:            #ffffff;
+      --ink-2:          #c3c2b7;
+      --ink-muted:      #8f8d87;
+      --grid:           #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.12);
+      --series-1:       #3987e5;
+      --series-2:       #d95926;
+      --series-3:       #199e70;
+      --good:           #0ca30c;
+      --warning:        #fab219;
+      --warning-text:   #ffcf6b;
+      --critical:       #e66767;
+      --accent-wash:    #16232f;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page:           #0d0d0d;
+    --surface:        #1a1a19;
+    --surface-raised: #212120;
+    --ink:            #ffffff;
+    --ink-2:          #c3c2b7;
+    --ink-muted:      #8f8d87;
+    --grid:           #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.12);
+    --series-1:       #3987e5;
+    --series-2:       #d95926;
+    --series-3:       #199e70;
+    --good:           #0ca30c;
+    --warning:        #fab219;
+    --critical:       #e66767;
+    --accent-wash:    #16232f;
+  }
+  :root[data-theme="light"] .viz-root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --surface-raised: #ffffff;
+    --ink: #0b0b0b; --ink-2: #52514e; --ink-muted: #898781;
+    --grid: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+    --good: #0ca30c; --warning: #fab219; --warning-text: #8a6200; --critical: #d03b3b;
+    --accent-wash: #eaf1fb;
+  }
+
+  .viz-root {
+    background: var(--page);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .viz-root * { box-sizing: border-box; }
+  .viz-root h1, .viz-root h2, .viz-root h3 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-weight: 400;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .viz-root .mono {
+    font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .viz-root .eyebrow {
+    font-family: system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--series-1);
+  }
+  .viz-root a { color: var(--series-1); }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* ---------- HERO (Z top bar: left -> right) ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 3rem;
+    align-items: end;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 { font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.15; }
+  .hero .lede {
+    margin-top: 1rem;
+    max-width: 52ch;
+    color: var(--ink-2);
+    font-size: 1.02rem;
+  }
+  .hero-stat {
+    text-align: right;
+    border-left: 1px solid var(--border);
+    padding-left: 2rem;
+  }
+  .hero-stat .figure {
+    font-size: clamp(2.6rem, 5vw, 3.8rem);
+    font-weight: 600;
+    color: var(--series-1);
+    line-height: 1;
+  }
+  .hero-stat .figure.down { color: var(--critical); }
+  .hero-stat .cap { color: var(--ink-muted); font-size: 0.85rem; margin-top: 0.4rem; }
+  .hero-stat .sub {
+    margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 1.5rem;
+  }
+  .hero-stat .sub div { text-align: right; }
+  .hero-stat .sub .n { font-size: 1.2rem; font-weight: 600; color: var(--critical); }
+  .hero-stat .sub .l { font-size: 0.72rem; color: var(--ink-muted); }
+
+  /* ---------- DIAGONAL RAIL (the Z crossbar) ---------- */
+  .rail-wrap { position: relative; margin: 0 -2rem; padding: 0 2rem; overflow: hidden; }
+  .rail {
+    transform: skewY(-1.6deg);
+    transform-origin: top left;
+    background: linear-gradient(100deg, var(--accent-wash), transparent 70%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 2.6rem 0;
+  }
+  .rail-inner {
+    transform: skewY(1.6deg);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    padding: 1.6rem 0;
+  }
+  .step { padding: 0 1.6rem; border-left: 1px solid var(--border); }
+  .step:first-child { border-left: none; }
+  .step .n { font-family: Georgia, serif; font-size: 1.6rem; color: var(--series-1); opacity: 0.55; }
+  .step .t { font-weight: 600; margin-top: 0.15rem; }
+  .step .d { color: var(--ink-2); font-size: 0.86rem; margin-top: 0.25rem; }
+
+  /* ---------- BODY (Z bottom: left -> right) ---------- */
+  .body {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 3rem;
+    margin-top: 1rem;
+  }
+  .col-left { display: flex; flex-direction: column; gap: 2.4rem; }
+  .col-right { display: flex; flex-direction: column; gap: 2rem; }
+
+  section.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem 1.6rem 1.3rem;
+  }
+  .card h2 { font-size: 1.15rem; }
+  .card .card-sub { color: var(--ink-2); font-size: 0.88rem; margin-top: 0.3rem; margin-bottom: 1.1rem; }
+
+  .legend { display: flex; gap: 1.2rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--ink-2); }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  svg.chart { width: 100%; height: auto; overflow: visible; }
+  svg.chart text { font-family: system-ui, sans-serif; fill: var(--ink-muted); font-size: 10.5px; }
+  svg.chart .val-label { fill: var(--ink); font-weight: 600; font-size: 11px; }
+  svg.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  svg.chart .baseline { stroke: var(--baseline); stroke-width: 1; }
+
+  .mark { cursor: pointer; transition: opacity 0.15s; }
+  .mark:hover, .mark:focus { opacity: 0.75; outline: none; }
+
+  details.data-toggle { margin-top: 0.8rem; }
+  details.data-toggle summary {
+    cursor: pointer; font-size: 0.78rem; color: var(--series-1);
+    list-style: none; display: inline-flex; align-items: center; gap: 0.3rem;
+  }
+  details.data-toggle summary::-webkit-details-marker { display: none; }
+  details.data-toggle table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.82rem; }
+  details.data-toggle th, details.data-toggle td { text-align: right; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--grid); }
+  details.data-toggle th:first-child, details.data-toggle td:first-child { text-align: left; }
+
+  .badges { display: flex; gap: 0.5rem; margin-top: 0.9rem; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.76rem; font-weight: 600; padding: 0.25rem 0.55rem; border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .badge.good { color: var(--good); } .badge.good .dot { background: var(--good); }
+  .badge.warning { color: var(--warning-text); } .badge.warning .dot { background: var(--warning); }
+  .badge.critical { color: var(--critical); } .badge.critical .dot { background: var(--critical); }
+
+  /* model diagram */
+  .model-diagram { display: flex; align-items: center; justify-content: center; padding: 0.5rem 0 0.2rem; }
+  .model-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-top: 1.2rem; }
+  .model-stats div { text-align: center; padding: 0.7rem 0.4rem; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 5px; }
+  .model-stats .n { font-size: 1.4rem; font-weight: 700; color: var(--series-1); }
+  .model-stats .l { font-size: 0.72rem; color: var(--ink-muted); margin-top: 0.15rem; }
+
+  .finding { display: flex; gap: 0.8rem; padding: 0.9rem 0; border-bottom: 1px solid var(--grid); }
+  .finding:last-child { border-bottom: none; }
+  .finding .mk { width: 4px; border-radius: 2px; flex-shrink: 0; background: var(--series-1); }
+  .finding.crit .mk { background: var(--critical); }
+  .finding p { margin: 0; font-size: 0.92rem; }
+  .finding strong { display: block; font-size: 0.94rem; margin-bottom: 0.15rem; }
+
+  .plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.8rem; }
+  .plan li { display: flex; gap: 0.7rem; font-size: 0.9rem; }
+  .plan .pn {
+    flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent-wash); color: var(--series-1); font-weight: 700; font-size: 0.75rem;
+    display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif;
+  }
+
+  footer.sig {
+    margin-top: 2.6rem; padding-top: 1.3rem; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.6rem;
+    color: var(--ink-muted); font-size: 0.78rem;
+  }
+
+  #viz-tooltip {
+    position: fixed; pointer-events: none; z-index: 50;
+    background: var(--ink); color: var(--page);
+    font-family: system-ui, sans-serif; font-size: 0.78rem;
+    padding: 0.4rem 0.6rem; border-radius: 4px; opacity: 0; transition: opacity 0.1s;
+    max-width: 220px; line-height: 1.35;
+  }
+  #viz-tooltip.show { opacity: 0.96; }
+  #viz-tooltip b { display: block; margin-bottom: 0.1rem; }
+
+  @media (max-width: 860px) {
+    .hero, .body { grid-template-columns: 1fr; }
+    .hero-stat { text-align: left; border-left: none; padding-left: 0; }
+    .hero-stat .sub, .hero-stat .figure, .hero-stat .cap { text-align: left; justify-content: flex-start; }
+    .rail-inner { grid-template-columns: 1fr 1fr; row-gap: 1.2rem; }
+    .step:nth-child(3) { border-left: none; }
+    .model-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+
+<div class="viz-root">
+<div class="page">
+
+  <!-- ============ HERO — Z: top-left to top-right ============ -->
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Case Técnico · Analista de Indicadores II · Setor Saúde</p>
+      <h1>De um enunciado de 48h a um modelo estrela validado ponta a ponta</h1>
+      <p class="lede">O case pedia SQL, uma modelagem Power BI e uma leitura executiva de indicadores operacionais. Este painel documenta o percurso: do diagnóstico dos dados brutos à construção do modelo semântico, à validação linha a linha e às recomendações que ele sustenta.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="figure">+41,7%</div>
+      <div class="cap">crescimento no volume de atendimentos · Jan → Abr</div>
+      <div class="sub">
+        <div><div class="n">−11 p.p.</div><div class="l">SLA (95% → 84%)</div></div>
+        <div><div class="n">−8 p.p.</div><div class="l">Satisfação (90% → 82%)</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ DIAGONAL RAIL — the Z crossbar ============ -->
+  <div class="rail-wrap">
+    <div class="rail"><div class="rail-inner">
+      <div class="step"><div class="n">1</div><div class="t">O desafio</div><div class="d">Tabelas brutas de atendimento, custo e indicadores mensais, sem modelo nem medidas.</div></div>
+      <div class="step"><div class="n">2</div><div class="t">A modelagem</div><div class="d">Star schema com calendário conformado e 4 tabelas fato de granularidades distintas.</div></div>
+      <div class="step"><div class="n">3</div><div class="t">A validação</div><div class="d">Toda medida DAX conferida por consulta direta contra os números do enunciado.</div></div>
+      <div class="step"><div class="n">4</div><div class="t">A leitura</div><div class="d">Volume em alta, SLA em queda: um sinal de capacidade, não de demanda.</div></div>
+    </div></div>
+  </div>
+
+  <!-- ============ BODY — Z: bottom-left to bottom-right ============ -->
+  <div class="body">
+    <div class="col-left">
+
+      <section class="card">
+        <h2>SLA e satisfação caem em todos os meses</h2>
+        <p class="card-sub">Enquanto o volume sobe, os dois indicadores de qualidade recuam mês a mês — mesma escala, sem eixo duplo.</p>
+        <div class="legend">
+          <span><i style="background:var(--series-1)"></i>SLA</span>
+          <span><i style="background:var(--series-2)"></i>Satisfação</span>
+        </div>
+        <svg class="chart" viewBox="0 0 400 190" role="img" aria-label="Linha de SLA e satisfação de Janeiro a Abril, ambas em queda">
+          <line class="gridline" x1="40" y1="55" x2="380" y2="55"></line>
+          <line class="gridline" x1="40" y1="90" x2="380" y2="90"></line>
+          <line class="gridline" x1="40" y1="125" x2="380" y2="125"></line>
+          <line class="baseline" x1="40" y1="160" x2="380" y2="160"></line>
+          <text x="34" y="58" text-anchor="end">95%</text>
+          <text x="34" y="93" text-anchor="end">90%</text>
+          <text x="34" y="128" text-anchor="end">85%</text>
+          <text x="34" y="163" text-anchor="end">80%</text>
+
+          <polyline points="40,55 153,76 267,97 380,132" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linecap="round"></polyline>
+          <polyline points="40,90 153,104 267,125 380,146" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linecap="round"></polyline>
+
+          <g class="mark" tabindex="0" data-tip="Jan/2025 · SLA 95%"><circle cx="40" cy="55" r="4.5" fill="var(--series-1)"></circle></g>
+          <g class="mark" tabindex="0" data-tip="Fev/2025 · SLA 92%"><circle cx="153" cy="76" r="4.5" fill="var(--series-1)"></circle></g>
+          <g class="mark" tabindex="0" data-tip="Mar/2025 · SLA 89% — abaixo da meta de 90%"><circle cx="267" cy="97" r="4.5" fill="var(--series-1)"></circle></g>
+          <g class="mark" tabindex="0" data-tip="Abr/2025 · SLA 84% — faixa crítica (< 85%)"><circle cx="380" cy="132" r="5.5" fill="var(--series-1)"></circle></g>
+
+          <g class="mark" tabindex="0" data-tip="Jan/2025 · Satisfação 90%"><circle cx="40" cy="90" r="4.5" fill="var(--series-2)"></circle></g>
+          <g class="mark" tabindex="0" data-tip="Fev/2025 · Satisfação 88%"><circle cx="153" cy="104" r="4.5" fill="var(--series-2)"></circle></g>
+          <g class="mark" tabindex="0" data-tip="Mar/2025 · Satisfação 85%"><circle cx="267" cy="125" r="4.5" fill="var(--series-2)"></circle></g>
+          <g class="mark" tabindex="0" data-tip="Abr/2025 · Satisfação 82%"><circle cx="380" cy="146" r="5.5" fill="var(--series-2)"></circle></g>
+
+          <text class="val-label" x="386" y="129" fill="var(--series-1)">84%</text>
+          <text class="val-label" x="386" y="150" fill="var(--series-2)">82%</text>
+
+          <text x="40" y="180" text-anchor="middle">Jan</text>
+          <text x="153" y="180" text-anchor="middle">Fev</text>
+          <text x="267" y="180" text-anchor="middle">Mar</text>
+          <text x="380" y="180" text-anchor="middle">Abr</text>
+        </svg>
+        <div class="badges">
+          <span class="badge good"><span class="dot"></span>Jan · OK</span>
+          <span class="badge good"><span class="dot"></span>Fev · OK</span>
+          <span class="badge warning"><span class="dot"></span>Mar · Atenção</span>
+          <span class="badge critical"><span class="dot"></span>Abr · Crítico</span>
+        </div>
+        <details class="data-toggle">
+          <summary>Ver dados em tabela ▾</summary>
+          <table>
+            <thead><tr><th>Mês</th><th>Atendimentos</th><th>SLA</th><th>Satisfação</th></tr></thead>
+            <tbody class="mono">
+              <tr><td>Jan/2025</td><td>12.000</td><td>95%</td><td>90%</td></tr>
+              <tr><td>Fev/2025</td><td>14.000</td><td>92%</td><td>88%</td></tr>
+              <tr><td>Mar/2025</td><td>15.500</td><td>89%</td><td>85%</td></tr>
+              <tr><td>Abr/2025</td><td>17.000</td><td>84%</td><td>82%</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>O volume nunca para de crescer</h2>
+        <p class="card-sub">+41,7% em 4 meses — a medida <code class="mono">Var % Atendimentos vs Mês Anterior</code> aponta a mesma aceleração mês a mês.</p>
+        <svg class="chart" viewBox="0 0 400 190" role="img" aria-label="Barras de atendimentos crescendo de 12 mil para 17 mil entre janeiro e abril">
+          <line class="baseline" x1="40" y1="170" x2="380" y2="170"></line>
+          <g class="mark" tabindex="0" data-tip="Jan/2025 · 12.000 atendimentos"><rect x="15" y="78.2" width="50" height="91.8" fill="var(--series-1)" rx="2"></rect></g>
+          <g class="mark" tabindex="0" data-tip="Fev/2025 · 14.000 · +16,7% vs. Jan"><rect x="128" y="62.9" width="50" height="107.1" fill="var(--series-1)" rx="2"></rect></g>
+          <g class="mark" tabindex="0" data-tip="Mar/2025 · 15.500 · +10,7% vs. Fev"><rect x="242" y="51.5" width="50" height="118.5" fill="var(--series-1)" rx="2"></rect></g>
+          <g class="mark" tabindex="0" data-tip="Abr/2025 · 17.000 · +9,7% vs. Mar"><rect x="355" y="40" width="50" height="130" fill="var(--series-1)" rx="2"></rect></g>
+          <text class="val-label" x="40" y="72" text-anchor="middle">12.000</text>
+          <text class="val-label" x="153" y="57" text-anchor="middle">14.000</text>
+          <text class="val-label" x="267" y="45" text-anchor="middle">15.500</text>
+          <text class="val-label" x="380" y="34" text-anchor="middle">17.000</text>
+          <text x="40" y="185" text-anchor="middle">Jan</text>
+          <text x="153" y="185" text-anchor="middle">Fev</text>
+          <text x="267" y="185" text-anchor="middle">Mar</text>
+          <text x="380" y="185" text-anchor="middle">Abr</text>
+        </svg>
+      </section>
+
+      <section class="card">
+        <h2>Nem toda unidade sente o mesmo gargalo</h2>
+        <p class="card-sub">Tempo médio de resolução por unidade, na amostra do case — Joinville resolve 2,6× mais rápido que Blumenau.</p>
+        <div class="legend">
+          <span><i style="background:var(--series-3)"></i>Joinville</span>
+          <span><i style="background:var(--series-1)"></i>Florianópolis</span>
+          <span><i style="background:var(--series-2)"></i>Blumenau</span>
+        </div>
+        <svg class="chart" viewBox="0 0 400 150" role="img" aria-label="Barras horizontais de tempo médio de resolução por unidade">
+          <text x="0" y="24" dominant-baseline="middle">Joinville</text>
+          <g class="mark" tabindex="0" data-tip="Joinville · 11,5h médias · melhor colocada · custo R$ 45.000"><rect x="80" y="12" width="88.5" height="24" fill="var(--series-3)" rx="2"></rect></g>
+          <text class="val-label" x="176" y="24" dominant-baseline="middle">11,5h</text>
+
+          <text x="0" y="70" dominant-baseline="middle">Florianópolis</text>
+          <g class="mark" tabindex="0" data-tip="Florianópolis · 16h médias · custo R$ 50.000"><rect x="80" y="58" width="123" height="24" fill="var(--series-1)" rx="2"></rect></g>
+          <text class="val-label" x="211" y="70" dominant-baseline="middle">16h</text>
+
+          <text x="0" y="116" dominant-baseline="middle">Blumenau</text>
+          <g class="mark" tabindex="0" data-tip="Blumenau · 30h médias · pior colocada · custo R$ 35.000, o menor dos três"><rect x="80" y="104" width="230" height="24" fill="var(--series-2)" rx="2"></rect></g>
+          <text class="val-label" x="318" y="116" dominant-baseline="middle">30h</text>
+        </svg>
+        <p style="font-size:0.82rem; color:var(--ink-2); margin-top:0.9rem;">Blumenau concentra o pior tempo médio com o <em>menor</em> custo operacional das três — primeiro fio a puxar na investigação da Questão 8.</p>
+      </section>
+
+    </div>
+
+    <div class="col-right">
+
+      <section class="card">
+        <h2>O modelo por trás do painel</h2>
+        <p class="card-sub">Constelação de fatos com dimensões conformadas — construído e validado via API de modelagem, dentro do próprio .pbix.</p>
+        <div class="model-diagram">
+          <svg viewBox="0 0 300 170" style="width:100%; max-width:280px;" role="img" aria-label="Diagrama do modelo estrela com três dimensões ligadas à tabela fato central">
+            <line class="gridline" x1="150" y1="85" x2="150" y2="25" stroke-width="1.5"></line>
+            <line class="gridline" x1="150" y1="85" x2="60" y2="140" stroke-width="1.5"></line>
+            <line class="gridline" x1="150" y1="85" x2="240" y2="140" stroke-width="1.5"></line>
+
+            <rect x="95" y="65" width="110" height="40" rx="5" fill="var(--series-1)"></rect>
+            <text x="150" y="82" text-anchor="middle" fill="white" font-weight="600" font-size="10.5">Fato_</text>
+            <text x="150" y="95" text-anchor="middle" fill="white" font-weight="600" font-size="10.5">Atendimentos</text>
+
+            <rect x="100" y="5" width="100" height="30" rx="5" fill="var(--surface-raised)" stroke="var(--border)"></rect>
+            <text x="150" y="24" text-anchor="middle" font-size="10">Dim_Tempo</text>
+
+            <rect x="5" y="120" width="105" height="30" rx="5" fill="var(--surface-raised)" stroke="var(--border)"></rect>
+            <text x="57" y="139" text-anchor="middle" font-size="10">Dim_Unidade</text>
+
+            <rect x="190" y="120" width="105" height="30" rx="5" fill="var(--surface-raised)" stroke="var(--border)"></rect>
+            <text x="242" y="139" text-anchor="middle" font-size="9.5">Dim_TipoAtendimento</text>
+          </svg>
+        </div>
+        <p style="font-size:0.8rem; color:var(--ink-2); text-align:center; margin-top:-0.4rem;">+ 3 tabelas fato mensais (Custos, Indicadores Operacionais e Executivos), todas conformadas à mesma <code class="mono">Dim_Tempo</code>.</p>
+        <div class="model-stats">
+          <div><div class="n">7</div><div class="l">tabelas</div></div>
+          <div><div class="n">7</div><div class="l">relacionamentos</div></div>
+          <div><div class="n">14</div><div class="l">medidas DAX</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>O que os números dizem</h2>
+        <div class="finding">
+          <div class="mk"></div>
+          <p><strong>Volume e SLA se movem em direções opostas</strong>Crescimento de +41,7% acompanhado por queda constante de SLA e satisfação em todos os quatro meses — padrão consistente, não ruído.</p>
+        </div>
+        <div class="finding crit">
+          <div class="mk"></div>
+          <p><strong>Abril cruza a linha crítica</strong>SLA de 84% já está abaixo do piso de 85% definido na própria medida <code class="mono">Alerta SLA</code> do modelo.</p>
+        </div>
+        <div class="finding">
+          <div class="mk"></div>
+          <p><strong>O gargalo não é uniforme entre unidades</strong>Blumenau opera com o pior tempo médio (30h) e o menor custo operacional — sinal de capacidade subdimensionada, não de gasto excessivo.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Plano de ação recomendado</h2>
+        <ol class="plan">
+          <li><span class="pn">1</span><span>Redistribuir capacidade para as unidades e tipos de atendimento identificados como críticos no dashboard analítico.</span></li>
+          <li><span class="pn">2</span><span>Dimensionar equipe/infraestrutura proporcionalmente à demanda projetada, não à demanda atual.</span></li>
+          <li><span class="pn">3</span><span>Manter o alerta automático de SLA (&lt; 90%) ativo no painel executivo para resposta antecipada.</span></li>
+          <li><span class="pn">4</span><span>Acompanhar Volume × SLA × Satisfação quinzenalmente até estabilização.</span></li>
+        </ol>
+      </section>
+
+    </div>
+  </div>
+
+  <footer class="sig">
+    <span>Case Técnico · Analista de Indicadores II — dados de exemplo fornecidos no enunciado, sem informações reais de pacientes ou da empresa contratante.</span>
+    <span class="mono">SQL · Power BI · DAX</span>
+  </footer>
+
+</div>
+</div>
+
+<div id="viz-tooltip" role="status"></div>
+<script>
+(function () {
+  var tip = document.getElementById('viz-tooltip');
+  var marks = document.querySelectorAll('.mark[data-tip]');
+  function show(el, x, y) {
+    tip.textContent = el.getAttribute('data-tip');
+    tip.style.left = (x + 14) + 'px';
+    tip.style.top = (y + 14) + 'px';
+    tip.classList.add('show');
+  }
+  function hide() { tip.classList.remove('show'); }
+  marks.forEach(function (el) {
+    el.addEventListener('mousemove', function (e) { show(el, e.clientX, e.clientY); });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function () {
+      var r = el.getBoundingClientRect();
+      show(el, r.left, r.top);
+    });
+    el.addEventListener('blur', hide);
+  });
+})();
+</script>

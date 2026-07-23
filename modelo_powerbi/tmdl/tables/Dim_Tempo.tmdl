@@ -1,0 +1,76 @@
+table Dim_Tempo
+	lineageTag: fa7b81a5-4aa8-4b58-abc6-c02ef56a98d2
+	dataCategory: Time
+
+	column Data
+		isUnique
+		lineageTag: f711a931-8074-4dc4-bb14-2d3652cd905a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Data]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano
+		lineageTag: dbe96de3-63ca-4e9c-997e-5929df71319c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Ano]
+
+		annotation SummarizationSetBy = Automatic
+
+	column NumeroMes
+		lineageTag: b89b3d1f-011a-438d-a1ed-308021a48519
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [NumeroMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomeMes
+		lineageTag: ec7bbb6a-5e80-4e5a-a25f-b4e41f185725
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [NomeMes]
+		sortByColumn: NumeroMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesAno
+		lineageTag: 28ca53b3-b159-4036-a7a3-40681d96b659
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesAno]
+		sortByColumn: OrdemMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrdemMes
+		isHidden
+		lineageTag: 002464f4-bc46-485e-883b-2089bd40fc8e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [OrdemMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		lineageTag: ce60d128-c4ff-4a31-90bb-f751e892f553
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiaSemana
+		lineageTag: 076c54f4-c160-4072-94fa-f878ecfffe61
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [DiaSemana]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Tempo = calculated
+		mode: import
+		source = SELECTCOLUMNS(ADDCOLUMNS(CALENDAR(DATE(2025,1,1), DATE(2025,12,31)), "Ano", YEAR([Date]), "NumeroMes", MONTH([Date]), "NomeMes", SWITCH(MONTH([Date]),1,"Janeiro",2,"Fevereiro",3,"Março",4,"Abril",5,"Maio",6,"Junho",7,"Julho",8,"Agosto",9,"Setembro",10,"Outubro",11,"Novembro",12,"Dezembro"), "MesAno", SWITCH(MONTH([Date]),1,"Jan",2,"Fev",3,"Mar",4,"Abr",5,"Mai",6,"Jun",7,"Jul",8,"Ago",9,"Set",10,"Out",11,"Nov",12,"Dez") & "/" & YEAR([Date]), "OrdemMes", YEAR([Date])*100+MONTH([Date]), "Trimestre", "T" & QUARTER([Date]), "DiaSemana", SWITCH(WEEKDAY([Date],2),1,"Segunda",2,"Terça",3,"Quarta",4,"Quinta",5,"Sexta",6,"Sábado",7,"Domingo")), "Data", [Date], "Ano", [Ano], "NumeroMes", [NumeroMes], "NomeMes", [NomeMes], "MesAno", [MesAno], "OrdemMes", [OrdemMes], "Trimestre", [Trimestre], "DiaSemana", [DiaSemana])
+

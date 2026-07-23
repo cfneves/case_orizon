@@ -1,0 +1,23 @@
+table Dim_Unidade
+	lineageTag: 72499eda-69a0-43ce-b511-2fb2f8051133
+
+	column Unidade
+		lineageTag: 369550ac-fcee-400c-b95d-989b9c25ae7f
+		summarizeBy: none
+		sourceColumn: [Selecionado]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Unidade = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Selecionado", STRING,
+				    {
+				        {"Florianópolis"},
+				        {"Joinville"},
+				        {"Blumenau"}
+				    }
+				)
+

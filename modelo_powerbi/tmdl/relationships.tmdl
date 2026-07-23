@@ -1,0 +1,24 @@
+relationship Fato_Atendimentos_DataAtendimento_Dim_Tempo_Data
+	fromColumn: Fato_Atendimentos.DataAtendimento
+	toColumn: Dim_Tempo.Data
+
+relationship Fato_Atendimentos_Unidade_Dim_Unidade_Selecionado
+	fromColumn: Fato_Atendimentos.Unidade
+	toColumn: Dim_Unidade.Unidade
+
+relationship Fato_Atendimentos_TipoAtendimento_Dim_TipoAtendimento_TipoAtendimento
+	fromColumn: Fato_Atendimentos.TipoAtendimento
+	toColumn: Dim_TipoAtendimento.TipoAtendimento
+
+relationship Fato_Indicadores_PrimeiroDiaMes_Dim_Tempo_Data
+	fromColumn: Fato_Indicadores.PrimeiroDiaMes
+	toColumn: Dim_Tempo.Data
+
+relationship Fato_Indicadores_Unidade_Dim_Unidade_Selecionado
+	fromColumn: Fato_Indicadores.Unidade
+	toColumn: Dim_Unidade.Unidade
+
+relationship Fato_Indicadores_Tipo_Dim_TipoAtendimento_TipoAtendimento
+	fromColumn: Fato_Indicadores.Tipo
+	toColumn: Dim_TipoAtendimento.TipoAtendimento
+

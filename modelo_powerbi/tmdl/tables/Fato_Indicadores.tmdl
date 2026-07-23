@@ -1,0 +1,145 @@
+table Fato_Indicadores
+	lineageTag: 8db4b40c-2280-4b62-90b3-f7f2c218992f
+
+	column Mes
+		lineageTag: c6f751a0-d609-4b5b-974c-b7d5d26d35cf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrimeiroDiaMes
+		isHidden
+		formatString: General Date
+		lineageTag: 65003c31-404d-42fb-b390-0ce639965ca5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [PrimeiroDiaMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidade
+		lineageTag: af564e08-4621-4029-a825-66c846ed8ad0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unidade]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo
+		lineageTag: ab09e5e5-2931-4188-8437-90b16b352db9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Atendimentos
+		lineageTag: 77814d65-19e5-498c-bd53-28349e10a13c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Atendimentos]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SLA
+		lineageTag: a90ae8dd-7b8c-4e95-9024-d7ad4f1854fc
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [SLA]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Satisfacao
+		lineageTag: c6ce77a4-657e-47d6-a725-35eb0269110d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Satisfacao]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TempoHoras
+		lineageTag: af3334e6-17a3-4f49-88d6-cd540696c767
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [TempoHoras]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Fato_Indicadores = calculated
+		mode: import
+		source =
+				
+				VAR meses =
+				    DATATABLE (
+				        "Mes", STRING,
+				        "Ordem", INTEGER,
+				        "Atend", INTEGER,
+				        "SLA", DOUBLE,
+				        "Sat", DOUBLE,
+				        {
+				            { "Jan", 1, 12000, 0.95, 0.90 },
+				            { "Fev", 2, 14000, 0.92, 0.88 },
+				            { "Mar", 3, 15500, 0.89, 0.85 },
+				            { "Abr", 4, 17000, 0.84, 0.82 }
+				        }
+				    )
+				
+				VAR unidades =
+				    DATATABLE (
+				        "Unidade", STRING,
+				        "PesoVol", DOUBLE,
+				        "OffSLA", DOUBLE,
+				        "TmpCons", DOUBLE,
+				        "TmpExam", DOUBLE,
+				        {
+				            { "Florianópolis", 0.40,  0.00, 12, 19 },
+				            { "Joinville",     0.35,  0.02,  8, 14 },
+				            { "Blumenau",      0.25, -0.02, 27, 33 }
+				        }
+				    )
+				
+				VAR tipos =
+				    DATATABLE (
+				        "Tipo", STRING,
+				        "PesoTipo", DOUBLE,
+				        {
+				            { "Consulta", 0.60 },
+				            { "Exame",    0.40 }
+				        }
+				    )
+				
+				VAR cross =
+				    CROSSJOIN (
+				        meses,
+				        unidades,
+				        tipos
+				    )
+				
+				RETURN
+				    SELECTCOLUMNS (
+				        cross,
+				        "Mes", [Mes],
+				        "PrimeiroDiaMes", DATE ( 2025, [Ordem], 1 ),
+				        "Unidade", [Unidade],
+				        "Tipo", [Tipo],
+				        "Atendimentos", ROUND ( [Atend] * [PesoVol] * [PesoTipo], 0 ),
+				        "SLA", [SLA] + [OffSLA],
+				        "Satisfacao", [Sat] + [OffSLA],
+				        "TempoHoras",
+				            ROUND (
+				                ( 1 + ( [Ordem] - 1 ) * 0.08 )
+				                    * IF ( [Tipo] = "Consulta", [TmpCons], [TmpExam] ),
+				                1
+				            )
+				    )
+

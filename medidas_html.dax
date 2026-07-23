@@ -1,0 +1,346 @@
+// ============================================================
+// MEDIDAS COM HTML EMBUTIDO — para o visual 'HTML Content'
+// Cada medida retorna a página inteira em HTML.
+// Use uma por página de documentação no Power BI.
+// ============================================================
+
+HTML Modelagem & DAX =
+"<!doctype html>
+<html lang=""pt-BR""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+<title>Modelagem & DAX</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:""Segoe UI"",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { padding:20px 24px 28px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:22px; margin:4px 0 2px; font-weight:600; }
+  .lead { font-size:13px; color:#8991a0; margin:6px 0 18px; max-width:90ch; line-height:1.5; }
+  .lead b { color:#5b6472; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:780px){ .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:14px 16px 16px; box-shadow:0 1px 2px rgba(20,26,37,.04); }
+  .chead { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .chead h3 { margin:0; font-size:15px; font-weight:600; }
+  .tag { font-size:11px; font-weight:700; color:#2a5bd6; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); padding:2px 8px; border-radius:20px; }
+  .sub { font-size:12.5px; color:#5b6472; margin:0 0 10px; line-height:1.5; }
+  .code { font-family:""Cascadia Code"",Consolas,monospace; font-size:12px; line-height:1.55; background:#f4f6fa; border:1px solid rgba(27,35,48,.09); border-radius:6px; padding:10px 12px; overflow-x:auto; white-space:pre; color:#2a3448; margin:0; }
+  .kw { color:#2a5bd6; font-weight:600; }
+  .qb { margin-top:12px; padding-top:12px; border-top:1px solid #e7e9ee; }
+  .qb:first-of-type { margin-top:0; padding-top:0; border-top:none; }
+  .qb h4 { margin:0 0 6px; font-size:13px; }
+  .note { margin:6px 0 0; font-size:12px; color:#8991a0; line-height:1.45; }
+  .def h4 { margin:0 0 3px; font-size:13px; }
+  .def p { margin:0 0 5px; font-size:12.5px; color:#5b6472; line-height:1.45; }
+  .ex { font-family:Consolas,monospace; font-size:11.5px; color:#2a3448; background:#f4f6fa; border:1px solid rgba(27,35,48,.09); border-radius:5px; padding:5px 8px; display:block; overflow-x:auto; white-space:pre; margin-bottom:10px; }
+  .badge { font-size:10px; font-weight:700; color:#fff; background:#2a5bd6; padding:2px 7px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+  svg text { font-family:""Segoe UI"",sans-serif; }
+</style></head>
+<body>
+<div class=""wrap"">
+  <div class=""eyebrow"">Parte 2 · Power BI &amp; Business Intelligence</div>
+  <h1>Modelagem de dados e medidas DAX</h1>
+  <p class=""lead"">Estrutura do modelo, conceitos aplicados e as medidas DAX construídas sobre as tabelas disponibilizadas: <b>Fato_Atendimentos</b>, <b>Dim_Unidade</b>, <b>Dim_Tempo</b> e <b>Dim_TipoAtendimento</b>.</p>
+
+  <div class=""grid"">
+    <div class=""card"">
+      <div class=""chead""><h3>Modelo de dados</h3><span class=""tag"">Q4</span></div>
+      <div style=""display:flex;justify-content:center;padding:4px 0 10px;"">
+        <svg viewBox=""0 0 260 150"" width=""240"" height=""140"" role=""img"" aria-label=""Diagrama estrela"">
+          <line x1=""130"" y1=""75"" x2=""130"" y2=""30"" stroke=""#cdd2db"" stroke-width=""1.2""/>
+          <line x1=""130"" y1=""75"" x2=""52"" y2=""122"" stroke=""#cdd2db"" stroke-width=""1.2""/>
+          <line x1=""130"" y1=""75"" x2=""208"" y2=""122"" stroke=""#cdd2db"" stroke-width=""1.2""/>
+          <rect x=""90"" y=""60"" width=""80"" height=""30"" rx=""4"" fill=""#2a5bd6""/>
+          <text x=""130"" y=""79"" text-anchor=""middle"" fill=""#fff"" font-size=""8.5"" font-weight=""600"">Fato_Atendimentos</text>
+          <rect x=""88"" y=""8"" width=""84"" height=""24"" rx=""4"" fill=""#fff"" stroke=""#e1e0d9""/>
+          <text x=""130"" y=""23"" text-anchor=""middle"" font-size=""8.5"" fill=""#1b2330"">Dim_Tempo</text>
+          <rect x=""6"" y=""110"" width=""92"" height=""24"" rx=""4"" fill=""#fff"" stroke=""#e1e0d9""/>
+          <text x=""52"" y=""125"" text-anchor=""middle"" font-size=""8.5"" fill=""#1b2330"">Dim_Unidade</text>
+          <rect x=""162"" y=""110"" width=""92"" height=""24"" rx=""4"" fill=""#fff"" stroke=""#e1e0d9""/>
+          <text x=""208"" y=""125"" text-anchor=""middle"" font-size=""8"" fill=""#1b2330"">Dim_TipoAtendimento</text>
+        </svg>
+      </div>
+      <div class=""def"">
+        <h4>a) Estrutura</h4><p><b>Star schema:</b> fato central no grão de um atendimento, cercada pelas dimensões. Dim_Tempo contínua e marcada como <i>Date Table</i>.</p>
+        <h4>b) Cardinalidade</h4><p><b>1:N</b> de cada dimensão (lado 1) para a fato (lado N), com filtro cruzado <b>single-direction</b>.</p>
+        <h4>c) Riscos de performance</h4><p>Bidirecional desnecessário, colunas calculadas pesadas, floco de neve, chaves em texto, ausência de calendário e DAX com iteração linha a linha.</p>
+      </div>
+    </div>
+
+    <div class=""card"">
+      <div class=""chead""><h3>Medida × Coluna × Tabela calculada</h3><span class=""tag"">Q5</span></div>
+      <div class=""def"">
+        <h4>Medida</h4><p>Calculada em tempo de consulta, sem custo de memória, respeita o contexto de filtro.</p>
+        <code class=""ex"">Qtd Atendimentos = COUNTROWS(Fato_Atendimentos)</code>
+        <h4>Coluna Calculada</h4><p>Calculada no refresh, linha a linha, materializada. Ideal para segmentar/agrupar.</p>
+        <code class=""ex"">Faixa = IF([TempoResolucaoHoras] &gt; 24, ""Fora"", ""Dentro"")</code>
+        <h4>Tabela Calculada</h4><p>Gera uma nova tabela via DAX. Ideal para calendário e tabelas auxiliares.</p>
+        <code class=""ex"">Dim_Tempo = CALENDAR(DATE(2025,1,1), DATE(2025,12,31))</code>
+      </div>
+    </div>
+
+    <div class=""card"" style=""grid-column:1 / -1;"">
+      <div class=""chead""><h3>Medidas DAX</h3><span class=""tag"">Q6</span></div>
+      <p class=""sub"">Implementadas e validadas no modelo, organizadas em pastas de exibição.</p>
+      <div class=""grid"">
+        <div>
+          <div class=""qb""><h4>Quantidade de atendimentos</h4><pre class=""code"">Qtd Atendimentos =
+<span class=""kw"">COUNTROWS</span>(Fato_Atendimentos)</pre></div>
+          <div class=""qb""><h4>Tempo médio de resolução</h4><pre class=""code"">Tempo Medio de Resolucao (h) =
+<span class=""kw"">AVERAGE</span>(Fato_Atendimentos[TempoResolucaoHoras])</pre></div>
+          <div class=""qb""><h4>Ranking de unidade <span class=""badge"">RANKX ≈ WINDOW</span></h4><pre class=""code"">Ranking Unidade por Tempo Medio =
+<span class=""kw"">RANKX</span>(
+    <span class=""kw"">ALL</span>(Dim_Unidade[Unidade]),
+    [Tempo Medio de Resolucao (h)],
+    , <span class=""kw"">ASC</span>, <span class=""kw"">Dense</span>)</pre>
+          <p class=""note"">Equivalente em DAX ao RANK() OVER do SQL.</p></div>
+        </div>
+        <div>
+          <div class=""qb""><h4>Variação % vs. mês anterior</h4><pre class=""code""><span class=""kw"">VAR</span> AtualV    = [Qtd Atendimentos]
+<span class=""kw"">VAR</span> AnteriorV =
+    <span class=""kw"">CALCULATE</span>([Qtd Atendimentos],
+        <span class=""kw"">DATEADD</span>(Dim_Tempo[Data], -1, <span class=""kw"">MONTH</span>))
+<span class=""kw"">RETURN</span>
+    <span class=""kw"">IF</span>(<span class=""kw"">ISBLANK</span>(AnteriorV) || AnteriorV = 0,
+       <span class=""kw"">BLANK</span>(),
+       <span class=""kw"">DIVIDE</span>(AtualV - AnteriorV, AnteriorV))</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>
+"
+
+
+HTML SQL =
+"<!doctype html>
+<html lang=""pt-BR""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+<title>Consultas SQL</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:""Segoe UI"",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { padding:20px 24px 28px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:22px; margin:4px 0 2px; font-weight:600; }
+  .lead { font-size:13px; color:#8991a0; margin:6px 0 18px; max-width:90ch; line-height:1.5; }
+  .lead b { color:#5b6472; }
+  .grid { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:14px 16px 16px; box-shadow:0 1px 2px rgba(20,26,37,.04); }
+  .chead { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .chead h3 { margin:0; font-size:15px; font-weight:600; }
+  .tag { font-size:11px; font-weight:700; color:#2a5bd6; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); padding:2px 8px; border-radius:20px; }
+  .sub { font-size:12.5px; color:#5b6472; margin:0 0 10px; line-height:1.5; }
+  .code { font-family:""Cascadia Code"",Consolas,monospace; font-size:12px; line-height:1.55; background:#f4f6fa; border:1px solid rgba(27,35,48,.09); border-radius:6px; padding:10px 12px; overflow-x:auto; white-space:pre; color:#2a3448; margin:0; }
+  .kw { color:#2a5bd6; font-weight:600; }
+  .qb { margin-top:12px; padding-top:12px; border-top:1px solid #e7e9ee; }
+  .qb:first-of-type { margin-top:0; padding-top:0; border-top:none; }
+  .qb h4 { margin:0 0 6px; font-size:13px; }
+  .note { margin:6px 0 0; font-size:12px; color:#8991a0; line-height:1.45; }
+  .wf { font-size:10px; font-weight:700; color:#fff; background:#2a5bd6; padding:2px 7px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+  .wfnote { margin:8px 0 0; font-size:12px; line-height:1.5; color:#5b6472; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); border-left:3px solid #2a5bd6; border-radius:5px; padding:8px 10px; }
+  .wfnote code { font-family:Consolas,monospace; color:#2a5bd6; background:#f4f6fa; padding:1px 4px; border-radius:3px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:right; font-size:12px; font-weight:600; color:#8991a0; padding:4px 6px 6px; border-bottom:1px solid rgba(27,35,48,.09); }
+  th:first-child { text-align:left; }
+  td { text-align:right; padding:5px 6px; border-bottom:1px solid #e7e9ee; }
+  td:first-child { text-align:left; font-weight:600; }
+</style></head>
+<body>
+<div class=""wrap"">
+  <div class=""eyebrow"">Parte 1 · Análise de Dados e SQL</div>
+  <h1>Consultas SQL</h1>
+  <p class=""lead"">Três consultas sobre a base transacional <b>Atendimento</b>: agregação por unidade, filtro pela média geral e ranqueamento com <i>window function</i>.</p>
+
+  <div class=""grid"">
+    <div class=""card"">
+      <div class=""chead""><h3>Consultas SQL</h3><span class=""tag"">Q1 · Q2 · Q3</span></div>
+      <div class=""qb"">
+        <h4>1 · Atendimentos e tempo médio por unidade</h4>
+        <pre class=""code""><span class=""kw"">SELECT</span>
+    Unidade,
+    <span class=""kw"">COUNT</span>(AtendimentoID)     <span class=""kw"">AS</span> QtdAtendimentos,
+    <span class=""kw"">AVG</span>(TempoResolucaoHoras) <span class=""kw"">AS</span> TempoMedio
+<span class=""kw"">FROM</span> Atendimento
+<span class=""kw"">GROUP BY</span> Unidade
+<span class=""kw"">ORDER BY</span> QtdAtendimentos <span class=""kw"">DESC</span>;</pre>
+      </div>
+      <div class=""qb"">
+        <h4>2 · Unidades acima da média geral</h4>
+        <pre class=""code""><span class=""kw"">SELECT</span>
+    Unidade,
+    <span class=""kw"">AVG</span>(TempoResolucaoHoras) <span class=""kw"">AS</span> TempoMedio
+<span class=""kw"">FROM</span> Atendimento
+<span class=""kw"">GROUP BY</span> Unidade
+<span class=""kw"">HAVING</span> <span class=""kw"">AVG</span>(TempoResolucaoHoras) &gt;
+       (<span class=""kw"">SELECT</span> <span class=""kw"">AVG</span>(TempoResolucaoHoras)
+          <span class=""kw"">FROM</span> Atendimento);</pre>
+        <p class=""note"">Média geral = 17h. Retorna apenas Blumenau (30h).</p>
+      </div>
+      <div class=""qb"">
+        <h4>3 · Ranking por tempo dentro de cada unidade <span class=""wf"">WINDOW FUNCTION</span></h4>
+        <pre class=""code""><span class=""kw"">SELECT</span>
+    Unidade, AtendimentoID, TempoResolucaoHoras,
+    <span class=""kw"">RANK</span>() <span class=""kw"">OVER</span> (
+        <span class=""kw"">PARTITION BY</span> Unidade
+        <span class=""kw"">ORDER BY</span> TempoResolucaoHoras <span class=""kw"">DESC</span>
+    ) <span class=""kw"">AS</span> RankingTempo
+<span class=""kw"">FROM</span> Atendimento;</pre>
+        <div class=""wfnote""><b>Aqui está a window function:</b> <code>RANK() OVER (PARTITION BY … ORDER BY …)</code>. O <code>PARTITION BY&nbsp;Unidade</code> reinicia o ranking a cada unidade; o <code>ORDER BY&nbsp;… DESC</code> coloca o maior tempo como 1º. <code>RANK()</code> preserva empates. Equivalente em DAX: <code>RANKX</code>.</div>
+      </div>
+    </div>
+
+    <div class=""card"">
+      <div class=""chead""><h3>Resultado esperado</h3><span class=""tag"">AMOSTRA</span></div>
+      <p class=""sub"">Saída das consultas sobre os cinco registros de exemplo.</p>
+      <table>
+        <thead><tr><th>Unidade</th><th>Qtd</th><th>Tempo médio</th></tr></thead>
+        <tbody>
+          <tr><td>Florianópolis</td><td>2</td><td>16h</td></tr>
+          <tr><td>Joinville</td><td>2</td><td>11,5h</td></tr>
+          <tr><td>Blumenau</td><td>1</td><td>30h</td></tr>
+        </tbody>
+      </table>
+      <p class=""sub"" style=""margin-top:12px;""><b>Q2:</b> média geral 17h → só Blumenau (30h) acima. <b>Q3:</b> ranking reinicia por unidade, do maior tempo (1º) ao menor.</p>
+    </div>
+  </div>
+</div>
+</body></html>
+"
+
+
+HTML Análise =
+"<!doctype html>
+<html lang=""pt-BR""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+<title>Análise de Negócio</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:""Segoe UI"",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { padding:20px 24px 28px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:22px; margin:4px 0 2px; font-weight:600; }
+  .lead { font-size:13px; color:#8991a0; margin:6px 0 18px; max-width:95ch; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:14px 16px 16px; box-shadow:0 1px 2px rgba(20,26,37,.04); }
+  .chead { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .chead h3 { margin:0; font-size:15px; font-weight:600; }
+  .tag { font-size:11px; font-weight:700; color:#2a5bd6; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); padding:2px 8px; border-radius:20px; }
+  .sub { font-size:12.5px; color:#5b6472; margin:0 0 10px; line-height:1.5; }
+  ul.list { list-style:none; margin:0; padding:0; }
+  ul.list li { position:relative; padding-left:16px; font-size:12.5px; color:#5b6472; line-height:1.5; margin-bottom:7px; }
+  ul.list li::before { content:""""; position:absolute; left:2px; top:7px; width:6px; height:6px; border-radius:50%; background:#2a5bd6; }
+  ul.list b { color:#1b2330; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:right; font-size:12px; font-weight:600; color:#8991a0; padding:4px 6px 6px; border-bottom:1px solid rgba(27,35,48,.09); }
+  th:first-child { text-align:left; }
+  td { text-align:right; padding:5px 6px; border-bottom:1px solid #e7e9ee; }
+  td:first-child { text-align:left; font-weight:600; }
+  .exec h4 { margin:0 0 3px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#8991a0; }
+  .exec p { margin:0 0 10px; font-size:12.5px; color:#5b6472; line-height:1.5; }
+  .exec b { color:#1b2330; }
+</style></head>
+<body>
+<div class=""wrap"">
+  <div class=""eyebrow"">Partes 3 e 4 · Análise de Negócio</div>
+  <h1>Diagnóstico, investigação e leitura executiva</h1>
+  <p class=""lead"">Interpretação dos indicadores gerenciais consolidados: hipóteses, plano de investigação e recomendações para a liderança.</p>
+
+  <div class=""grid"">
+    <div class=""card"">
+      <div class=""chead""><h3>Base gerencial consolidada</h3><span class=""tag"">INDICADORES</span></div>
+      <p class=""sub"">Indicadores agregados que fundamentam a leitura executiva.</p>
+      <table>
+        <thead><tr><th>Mês</th><th>Atend.</th><th>SLA</th><th>Satisf.</th></tr></thead>
+        <tbody>
+          <tr><td>Jan</td><td>12.000</td><td>95%</td><td>90%</td></tr>
+          <tr><td>Fev</td><td>14.000</td><td>92%</td><td>88%</td></tr>
+          <tr><td>Mar</td><td>15.500</td><td>89%</td><td>85%</td></tr>
+          <tr><td>Abr</td><td>17.000</td><td>84%</td><td>82%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class=""card"">
+      <div class=""chead""><h3>Hipóteses para o aumento do tempo médio</h3><span class=""tag"">Q7</span></div>
+      <ul class=""list"">
+        <li><b>Capacidade não escalou com a demanda</b> — volume cresce enquanto equipe e estrutura permanecem estáveis (hipótese mais forte).</li>
+        <li><b>Mudança no mix de atendimento</b> — maior proporção de casos complexos elevando a média.</li>
+        <li><b>Gargalo concentrado em uma unidade</b> distorcendo a média geral.</li>
+        <li><b>Fatores de equipe</b> — rotatividade, absenteísmo ou curva de aprendizado.</li>
+        <li><b>Mudança de processo/sistema</b> que adicionou etapas ao fluxo.</li>
+      </ul>
+      <p class=""sub"" style=""margin-top:10px;""><b>Validação:</b> decompor por unidade/tipo, correlacionar volume × tempo e cruzar com capacidade. <b>Indicadores extras:</b> produtividade/profissional, ocupação, % dentro do SLA, retrabalho e backlog.</p>
+    </div>
+
+    <div class=""card"">
+      <div class=""chead""><h3>Investigação de unidade com +25% no tempo</h3><span class=""tag"">Q8</span></div>
+      <ul class=""list"">
+        <li><b>Comparação dupla</b> — a unidade contra o próprio histórico e contra as demais no mesmo período.</li>
+        <li><b>Segmentação</b> do tempo por tipo, profissional e etapa do processo.</li>
+        <li><b>Dados</b> — atendimentos × mês × tipo, headcount/escala, volume vs. capacidade e retrabalho.</li>
+        <li><b>Apresentação</b> — resumo de 1 página com achado quantificado, causa-raiz e plano de ação com responsável e prazo.</li>
+      </ul>
+    </div>
+
+    <div class=""card"">
+      <div class=""chead""><h3>Leitura executiva</h3><span class=""tag"">Q9</span></div>
+      <div class=""exec"">
+        <h4>Principais achados</h4><p>Volume <b>+41,7%</b> (12.000 → 17.000), SLA <b>−11 p.p.</b> (95% → 84%) e satisfação <b>−8 p.p.</b> (90% → 82%). Deterioração contínua; em abril o SLA entra em faixa crítica.</p>
+        <h4>Causas prováveis</h4><p>Capacidade operacional subdimensionada frente ao crescimento da demanda. A satisfação acompanha o SLA, indicando percepção direta do cliente.</p>
+        <h4>Impactos</h4><p>Risco de evasão e dano reputacional, exposição contratual por SLA abaixo da meta e pressão de custo por horas extras e retrabalho.</p>
+        <h4>Recomendações e plano de ação</h4><p><b>1.</b> Redistribuir capacidade para unidades e tipos críticos. <b>2.</b> Dimensionar equipe pela demanda projetada. <b>3.</b> Ativar alerta automático de SLA &lt; 90%. <b>4.</b> Acompanhar Volume × SLA × Satisfação quinzenalmente.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>
+"
+
+
+HTML Índice =
+"<!doctype html>
+<html lang=""pt-BR""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+<title>Índice das questões</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:""Segoe UI"",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { padding:20px 24px 28px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:22px; margin:4px 0 2px; font-weight:600; }
+  .lead { font-size:13px; color:#8991a0; margin:6px 0 18px; max-width:90ch; line-height:1.5; }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:8px 16px 10px; box-shadow:0 1px 2px rgba(20,26,37,.04); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:11px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:#8991a0; padding:10px 8px; border-bottom:1px solid rgba(27,35,48,.09); }
+  td { padding:10px 8px; border-bottom:1px solid #e7e9ee; color:#5b6472; vertical-align:top; line-height:1.4; }
+  td.q { font-weight:700; color:#1b2330; white-space:nowrap; }
+  td.loc { color:#2a5bd6; font-weight:600; white-space:nowrap; }
+  td.ok { color:#0ca35a; font-weight:700; white-space:nowrap; }
+  tbody tr:last-child td { border-bottom:none; }
+</style></head>
+<body>
+<div class=""wrap"">
+  <div class=""eyebrow"">Cobertura</div>
+  <h1>Índice das questões 1 – 10</h1>
+  <p class=""lead"">Mapa de onde cada questão é respondida neste relatório. As dez estão cobertas.</p>
+  <div class=""card"">
+    <table>
+      <thead><tr><th>Questão</th><th>Descrição</th><th>Onde</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class=""q"">Q1</td><td>Atendimentos e tempo médio por unidade (agregação + ordenação)</td><td class=""loc"">SQL</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q2</td><td>Unidades acima da média geral (subconsulta)</td><td class=""loc"">SQL</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q3</td><td>Ranking por unidade com window function</td><td class=""loc"">SQL</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q4</td><td>Modelo de dados: estrutura, cardinalidade e riscos</td><td class=""loc"">Modelagem &amp; DAX</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q5</td><td>Medida × Coluna Calculada × Tabela Calculada</td><td class=""loc"">Modelagem &amp; DAX</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q6</td><td>Medidas DAX (qtd, tempo médio, variação %)</td><td class=""loc"">Modelagem &amp; DAX</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q7</td><td>Hipóteses para o aumento do tempo médio</td><td class=""loc"">Análise de Negócio</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q8</td><td>Investigação de unidade com +25% no tempo</td><td class=""loc"">Análise de Negócio</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q9</td><td>Análise executiva (achados, causas, impactos, ação)</td><td class=""loc"">Análise de Negócio</td><td class=""ok"">✔ Respondida</td></tr>
+        <tr><td class=""q"">Q10</td><td>Dashboard executivo: KPIs, visão estratégica e analítica, tendência, comparativo e alertas</td><td class=""loc"">Estratégica + Analítica</td><td class=""ok"">✔ Respondida</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body></html>
+"
+

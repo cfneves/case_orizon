@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de conexão de dados — Projeto Orizon</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { max-width:1080px; margin:0 auto; padding:28px 24px 60px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:24px; margin:4px 0 4px; font-weight:600; }
+  .lead { font-size:13.5px; color:#5b6472; margin:6px 0 22px; max-width:80ch; line-height:1.6; }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:16px 18px 18px; box-shadow:0 1px 2px rgba(20,26,37,.04); margin-bottom:18px; }
+  .card h2 { font-size:15px; margin:0 0 10px; font-weight:600; }
+  .card h3 { font-size:13px; margin:14px 0 6px; font-weight:700; color:#2a5bd6; }
+  ul.list { margin:0; padding:0 0 0 18px; }
+  ul.list li { font-size:13px; color:#374050; line-height:1.65; margin-bottom:4px; }
+  ul.list b { color:#1b2330; }
+  code { background:#eef1f6; border:1px solid rgba(27,35,48,.08); border-radius:4px; padding:1px 5px; font-size:12px; }
+  .diagram-box { width:100%; overflow-x:auto; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:#5b6472; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .sw { width:14px; height:3px; display:inline-block; }
+  .warn { background:#fff7ea; border:1px solid #f0d38a; border-radius:8px; padding:12px 16px; font-size:13px; color:#7a5b00; line-height:1.6; margin-top:14px; }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Projeto Orizon · Documentação técnica</div>
+  <h1>Como o Power BI está conectando as fontes de dados</h1>
+  <p class="lead">Mapa fim a fim: de onde os dados realmente vêm dentro do <code>orizon.pbix</code>, como as tabelas se relacionam, onde as medidas vivem e como isso chega até os relatórios.</p>
+
+  <div class="card">
+    <h2>Resposta direta</h2>
+    <p style="font-size:13.5px; color:#374050; line-height:1.65; margin:0 0 8px;">
+      <b>O modelo não usa Power Query conectado aos arquivos <code>.csv</code> da pasta <code>dados/</code>.</b>
+      As 5 tabelas de dados do modelo (<code>Fato_Atendimentos</code>, <code>Dim_Unidade</code>, <code>Dim_TipoAtendimento</code>,
+      <code>Dim_Tempo</code>, <code>Fato_Indicadores</code>) são <b>tabelas calculadas em DAX</b> — os valores estão digitados
+      diretamente na definição do modelo (<code>DATATABLE(...)</code> para as tabelas fixas e <code>CALENDAR(...)</code> para o
+      calendário). A tabela <code>_Medidas</code> é uma tabela vazia criada via Power Query (o placeholder padrão do
+      Power BI para "Inserir Dados"), usada só para hospedar as medidas — também sem ligação com arquivo externo.
+    </p>
+    <p style="font-size:13.5px; color:#374050; line-height:1.65; margin:0;">
+      Os arquivos em <code>dados/*.csv</code> são <b>cópias de referência</b> dos mesmos números, mantidas soltas na pasta
+      só para leitura/auditoria humana (conferir os dados do case sem precisar abrir o Power BI). Eles não entram em
+      nenhum refresh: apagar os CSVs não quebra o modelo, porque o modelo não depende deles.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Diagrama — do dado bruto ao relatório</h2>
+    <div class="diagram-box">
+    <svg viewBox="0 0 1040 760" width="1040" height="760" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#2a5bd6"></path>
+        </marker>
+        <marker id="arrowGray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#9aa3b2"></path>
+        </marker>
+      </defs>
+
+      <!-- ROW 0: CSV reference files -->
+      <text x="20" y="26" font-size="12" font-weight="700" fill="#8991a0">dados/*.csv — arquivos de referência (fora do modelo)</text>
+      <g font-size="11.5" fill="#374050">
+        <rect x="20" y="36" width="180" height="42" rx="6" fill="#fff" stroke="#c9cfda" stroke-dasharray="4 3"></rect>
+        <text x="110" y="61" text-anchor="middle">Atendimento.csv</text>
+        <rect x="220" y="36" width="180" height="42" rx="6" fill="#fff" stroke="#c9cfda" stroke-dasharray="4 3"></rect>
+        <text x="310" y="61" text-anchor="middle">Custos.csv</text>
+        <rect x="420" y="36" width="230" height="42" rx="6" fill="#fff" stroke="#c9cfda" stroke-dasharray="4 3"></rect>
+        <text x="535" y="61" text-anchor="middle">Indicadores_Operacionais.csv</text>
+        <rect x="670" y="36" width="200" height="42" rx="6" fill="#fff" stroke="#c9cfda" stroke-dasharray="4 3"></rect>
+        <text x="770" y="61" text-anchor="middle">Fato_Indicadores.csv</text>
+      </g>
+      <text x="895" y="61" font-size="11" fill="#b0233a" font-weight="700">✗ sem Get Data</text>
+      <line x1="450" y1="90" x2="450" y2="118" stroke="#c9cfda" stroke-width="2" stroke-dasharray="4 3"></line>
+      <text x="465" y="108" font-size="11" fill="#8991a0">cópia manual · só leitura, não alimenta o refresh</text>
+
+      <!-- ROW 1: fact tables -->
+      <rect x="40" y="130" width="230" height="56" rx="8" fill="#eaf0fd" stroke="#2a5bd6"></rect>
+      <text x="155" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2330">Fato_Atendimentos</text>
+      <text x="155" y="171" text-anchor="middle" font-size="11" fill="#5b6472">tabela calculada · DATATABLE()</text>
+
+      <rect x="760" y="130" width="240" height="56" rx="8" fill="#eaf0fd" stroke="#2a5bd6"></rect>
+      <text x="880" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2330">Fato_Indicadores</text>
+      <text x="880" y="171" text-anchor="middle" font-size="11" fill="#5b6472">calculada · DATATABLE + CROSSJOIN</text>
+
+      <!-- ROW 2: dimensions -->
+      <rect x="130" y="260" width="200" height="56" rx="8" fill="#fff" stroke="#0ca35a"></rect>
+      <text x="230" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2330">Dim_Unidade</text>
+      <text x="230" y="301" text-anchor="middle" font-size="11" fill="#5b6472">calculada · DATATABLE()</text>
+
+      <rect x="420" y="260" width="220" height="56" rx="8" fill="#fff" stroke="#0ca35a"></rect>
+      <text x="530" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2330">Dim_TipoAtendimento</text>
+      <text x="530" y="301" text-anchor="middle" font-size="11" fill="#5b6472">calculada · DATATABLE()</text>
+
+      <rect x="720" y="260" width="200" height="56" rx="8" fill="#fff" stroke="#0ca35a"></rect>
+      <text x="820" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2330">Dim_Tempo</text>
+      <text x="820" y="301" text-anchor="middle" font-size="11" fill="#5b6472">calculada · CALENDAR() 2025</text>
+
+      <!-- relationships fact1 -> dims -->
+      <line x1="180" y1="186" x2="230" y2="260" stroke="#0ca35a" stroke-width="1.6" marker-end="url(#arrow)"></line>
+      <line x1="220" y1="186" x2="510" y2="260" stroke="#0ca35a" stroke-width="1.6" marker-end="url(#arrow)"></line>
+      <line x1="260" y1="186" x2="800" y2="260" stroke="#0ca35a" stroke-width="1.6" marker-end="url(#arrow)"></line>
+      <!-- relationships fact2 -> dims -->
+      <line x1="820" y1="186" x2="300" y2="260" stroke="#0ca35a" stroke-width="1.6" marker-end="url(#arrow)"></line>
+      <line x1="850" y1="186" x2="560" y2="260" stroke="#0ca35a" stroke-width="1.6" marker-end="url(#arrow)"></line>
+      <line x1="880" y1="186" x2="840" y2="260" stroke="#0ca35a" stroke-width="1.6" marker-end="url(#arrow)"></line>
+
+      <text x="520" y="230" text-anchor="middle" font-size="11" fill="#5b6472">relacionamentos 1:N · sentido único · 6 no total</text>
+
+      <!-- ROW 3: _Medidas -->
+      <rect x="270" y="390" width="500" height="70" rx="8" fill="#fff4e6" stroke="#c98500"></rect>
+      <text x="520" y="418" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2330">_Medidas</text>
+      <text x="520" y="437" text-anchor="middle" font-size="11" fill="#5b6472">tabela vazia (Power Query "Inserir Dados") · hospeda as 34 medidas DAX</text>
+      <text x="520" y="452" text-anchor="middle" font-size="10.5" fill="#8991a0">CALCULATE / AVERAGE / SUM / RANKX / DATEADD lendo as 5 tabelas acima</text>
+
+      <line x1="155" y1="186" x2="380" y2="390" stroke="#c98500" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrowGray)"></line>
+      <line x1="230" y1="316" x2="440" y2="390" stroke="#c98500" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrowGray)"></line>
+      <line x1="530" y1="316" x2="520" y2="390" stroke="#c98500" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrowGray)"></line>
+      <line x1="820" y1="316" x2="600" y2="390" stroke="#c98500" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrowGray)"></line>
+      <line x1="880" y1="186" x2="660" y2="390" stroke="#c98500" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrowGray)"></line>
+
+      <!-- ROW 4: outputs -->
+      <rect x="120" y="520" width="320" height="70" rx="8" fill="#eaf0fd" stroke="#2a5bd6"></rect>
+      <text x="280" y="550" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2330">orizon.pbix — Relatório (6 páginas)</text>
+      <text x="280" y="568" text-anchor="middle" font-size="11" fill="#5b6472">visuais nativos consumindo as medidas ao vivo</text>
+
+      <rect x="600" y="520" width="320" height="70" rx="8" fill="#fff" stroke="#9aa3b2"></rect>
+      <text x="760" y="550" text-anchor="middle" font-size="13" font-weight="700" fill="#1b2330">dashboards/*.html — mockups</text>
+      <text x="760" y="568" text-anchor="middle" font-size="11" fill="#5b6472">SVG estático, valores fixos no HTML</text>
+
+      <line x1="480" y1="440" x2="280" y2="520" stroke="#2a5bd6" stroke-width="1.6" marker-end="url(#arrow)"></line>
+      <line x1="560" y1="440" x2="760" y2="520" stroke="#9aa3b2" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrowGray)"></line>
+
+      <text x="760" y="500" text-anchor="middle" font-size="10.5" fill="#b0233a">não é live-connect ao .pbix</text>
+
+      <!-- WARNING BOX RLS -->
+      <rect x="120" y="640" width="800" height="70" rx="8" fill="#fff7ea" stroke="#f0d38a"></rect>
+      <text x="520" y="666" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7a5b00">⚠ RLS (Row-Level Security) não implementado</text>
+      <text x="520" y="686" text-anchor="middle" font-size="11.5" fill="#7a5b00">Os rótulos "perfil Diretoria (RLS)" / "perfil Gestores (RLS)" no HTML são ilustrativos do conceito.</text>
+      <text x="520" y="702" text-anchor="middle" font-size="11.5" fill="#7a5b00">Não há pasta de roles no modelo (modelo_powerbi/tmdl) — nenhum papel de segurança foi criado.</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:#0ca35a"></i> relacionamento (Modelagem)</span>
+      <span><i class="sw" style="background:#c98500; opacity:.6"></i> medida lê a tabela (DAX)</span>
+      <span><i class="sw" style="background:#2a5bd6"></i> alimenta o relatório vivo</span>
+      <span><i class="sw" style="background:#9aa3b2"></i> mockup estático (não conectado)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Passo a passo — do zero ao relatório</h2>
+    <ul class="list">
+      <li><b>1. Origem do dado:</b> nenhuma. Os valores do case foram digitados diretamente nas tabelas calculadas
+        (<code>DATATABLE</code>/<code>CALENDAR</code>) dentro do TMDL — não há import de CSV, banco ou API.</li>
+      <li><b>2. Tabelas do modelo:</b> 5 tabelas de dados (2 fatos + 3 dimensões) calculadas em DAX, mais <code>_Medidas</code>
+        (vazia, só hospeda medidas).</li>
+      <li><b>3. Relacionamentos:</b> 6 relacionamentos, todos 1:N, sentido único, das 2 fatos para as 3 dimensões
+        compartilhadas (<code>Dim_Unidade</code>, <code>Dim_TipoAtendimento</code>, <code>Dim_Tempo</code>).</li>
+      <li><b>4. Medidas:</b> 34 medidas DAX em <code>_Medidas</code>, organizadas em pastas por aba do relatório, lendo as
+        tabelas acima via <code>CALCULATE</code>/<code>DATEADD</code>/<code>RANKX</code>.</li>
+      <li><b>5. Saída 1 — relatório .pbix:</b> os visuais nativos do Power BI consomem as medidas ao vivo (respondem a
+        slicers de Unidade, Tipo e Período).</li>
+      <li><b>6. Saída 2 — dashboards/*.html:</b> protótipos visuais independentes, construídos em SVG/HTML com os
+        valores fixos no código — servem de referência de layout/fundo de página, não são um relatório conectado.</li>
+    </ul>
+    <div class="warn">
+      <b>Por que tabela calculada em vez de importar o CSV?</b> Deixa o <code>.pbix</code> 100% autocontido — abre e
+      funciona em qualquer máquina sem depender do caminho dos arquivos <code>dados/*.csv</code> existir. A
+      contrapartida: para alterar os dados, edita-se a fórmula DAX da tabela calculada (ou o TMDL), não o CSV.
+    </div>
+  </div>
+</div>
+</body></html>

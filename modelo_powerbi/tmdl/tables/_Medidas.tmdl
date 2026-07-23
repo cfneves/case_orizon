@@ -1,0 +1,245 @@
+table _Medidas
+	lineageTag: 240999d2-0378-4d19-b53c-13984972784b
+
+	/// Aba 2 → matriz 'Detalhamento' coluna Atend. CONTAGEM de atendimentos por unidade (SQL Q1): Floripa 2, Joinville 2, Blumenau 1. Base transacional, estável por unidade/tipo.
+	measure 'Qtd Atendimentos' = CALCULATE(COUNTROWS(Fato_Atendimentos), REMOVEFILTERS(Dim_Tempo))
+		formatString: #,##0
+		displayFolder: Aba 2 · Visão Analítica
+		lineageTag: 9e7b23d0-ecd9-4318-924a-13da02096025
+
+	/// Aba 2 → KPI 'Tempo médio geral', 'Comparativo entre unidades' e matriz 'Detalhamento'. Média da amostra por unidade: Joinville 11,5h, Floripa 16h, Blumenau 30h. Responde a Unidade e Tipo.
+	measure 'Tempo médio de resolução (h)' = CALCULATE(AVERAGE(Fato_Atendimentos[TempoResolucaoHoras]), REMOVEFILTERS(Dim_Tempo))
+		formatString: 0.##"h"
+		displayFolder: Aba 2 · Visão Analítica
+		lineageTag: 43532092-a43b-4ae4-a007-b6cea5739523
+
+	/// Aba 2 Analítica → matriz ‘Detalhamento’ (coluna Ranking) e base dos KPIs Melhor/Pior unidade.
+	measure 'Ranking por tempo (unidade)' = RANKX(ALL(Dim_Unidade[Unidade]), [Tempo médio de resolução (h)],,ASC,Dense)
+		formatString: 0
+		displayFolder: Aba 2 · Visão Analítica
+		lineageTag: 81b04e38-bd7e-4e06-951e-8068c14c241c
+
+	/// Aba 2 Analítica → variação da contagem transacional (Fato_Atendimentos) vs. mês anterior.
+	measure 'Var. Qtd Atendimentos (mês ant.)' =
+			VAR AtualV = [Qtd Atendimentos]
+			VAR AnteriorV = CALCULATE([Qtd Atendimentos], DATEADD(Dim_Tempo[Data], -1, MONTH))
+			RETURN IF(ISBLANK(AnteriorV) || AnteriorV = 0, BLANK(), DIVIDE(AtualV - AnteriorV, AnteriorV))
+		formatString: 0.0%
+		displayFolder: Aba 2 · Visão Analítica
+		lineageTag: 3da7d4ef-9b49-4388-b22f-97a4c8071d7d
+
+	/// KPI 'Atendimentos' e gráfico 'Volume'. Fato unificado (Mês × Unidade × Tipo) — responde a todos os filtros.
+	measure Atendimentos = SUM(Fato_Indicadores[Atendimentos])
+		formatString: #,##0
+		displayFolder: Aba 1 · Visão Estratégica
+		lineageTag: db5ac205-d744-4bb4-b676-3dedf2a26ee6
+
+	/// Aba 1 Estratégica → variação do KPI ‘Atendimentos’ vs. mês anterior (ex.: +9,7%).
+	measure 'Var. Atendimentos (mês ant.)' =
+			VAR A = [Atendimentos]
+			VAR P = CALCULATE([Atendimentos], DATEADD(Dim_Tempo[Data], -1, MONTH))
+			RETURN IF(ISBLANK(A) || ISBLANK(P) || P = 0, BLANK(), DIVIDE(A - P, P))
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica
+		lineageTag: 378613c6-2ab7-430b-9297-e2f75fc684fc
+
+	/// SLA (média). Fato unificado — responde a Mês + Unidade + Tipo.
+	measure 'SLA médio' = AVERAGE(Fato_Indicadores[SLA])
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica;Aba 2 · Visão Analítica
+		lineageTag: f7b1edcd-9691-41da-a6af-bac8a6992e66
+
+	/// Aba 1 Estratégica → variação do KPI ‘SLA médio’ em pontos percentuais vs. mês anterior.
+	measure 'Var. SLA (p.p.)' =
+			VAR A = [SLA médio]
+			VAR P = CALCULATE([SLA médio], DATEADD(Dim_Tempo[Data], -1, MONTH))
+			RETURN IF(ISBLANK(A) || ISBLANK(P), BLANK(), A - P)
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica
+		lineageTag: ae23aa52-f9e4-48fc-9d14-ddfcf0bd4efb
+
+	/// Satisfação (média). Fato unificado — responde a Mês + Unidade + Tipo.
+	measure Satisfação = AVERAGE(Fato_Indicadores[Satisfacao])
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica
+		lineageTag: 4834c796-233d-44eb-9a10-1033d414f43c
+
+	/// Aba 1 Estratégica → variação do KPI ‘Satisfação’ em pontos percentuais vs. mês anterior.
+	measure 'Var. Satisfação (p.p.)' =
+			VAR A = [Satisfação]
+			VAR P = CALCULATE([Satisfação], DATEADD(Dim_Tempo[Data], -1, MONTH))
+			RETURN IF(ISBLANK(A) || ISBLANK(P), BLANK(), A - P)
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica
+		lineageTag: 10c2fb6b-a0de-482b-b912-829e2aee037e
+
+	/// Aba 1 (KPI ‘Status operacional’) e Aba 2 (gráfico ‘Alertas de SLA’). Semáforo: <85% Crítico, <90% Atenção, senão OK.
+	measure 'Status operacional' = IF(ISBLANK([SLA médio]), BLANK(), IF([SLA médio] < 0.85, "Crítico", IF([SLA médio] < 0.90, "Atenção", "OK")))
+		displayFolder: Aba 1 · Visão Estratégica;Aba 2 · Visão Analítica
+		lineageTag: 5ff870a5-1b66-4fbf-8c44-7b25b1a336e7
+
+	/// Aba 2 Analítica → KPI ‘Melhor unidade’ (menor tempo médio de resolução).
+	measure 'Melhor unidade' =
+			VAR t = ADDCOLUMNS(ALL(Dim_Unidade[Unidade]), "@t", [Tempo médio de resolução (h)])
+			VAR comDado = FILTER(t, NOT ISBLANK([@t]))
+			RETURN IF(COUNTROWS(comDado) = 0, BLANK(), CONCATENATEX(TOPN(1, comDado, [@t], ASC), Dim_Unidade[Unidade], ", "))
+		displayFolder: Aba 2 · Visão Analítica
+		lineageTag: 2f32b027-d4fc-4b2e-ba8f-de64d7f1fd88
+
+	/// Aba 2 Analítica → KPI ‘Pior unidade’ (maior tempo médio de resolução).
+	measure 'Pior unidade' =
+			VAR t = ADDCOLUMNS(ALL(Dim_Unidade[Unidade]), "@t", [Tempo médio de resolução (h)])
+			VAR comDado = FILTER(t, NOT ISBLANK([@t]))
+			RETURN IF(COUNTROWS(comDado) = 0, BLANK(), CONCATENATEX(TOPN(1, comDado, [@t], DESC), Dim_Unidade[Unidade], ", "))
+		displayFolder: Aba 2 · Visão Analítica
+		lineageTag: 771eec67-5d11-4dad-bbd0-8f6e211bd219
+
+	/// KPI 'Atendimentos' (card) → valor do ÚLTIMO mês no contexto (ex.: Abril = 17.000). Use no card; para o gráfico Volume use [Atendimentos].
+	measure 'Atendimentos (mês vigente)' = LASTNONBLANKVALUE(Dim_Tempo[OrdemMes], [Atendimentos])
+		formatString: #,##0
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente)
+		lineageTag: 0e99a1fb-c9f2-4d82-b275-69d214822bfe
+
+	/// Delta do card 'Atendimentos' → variação do último mês vs. anterior (+9,7%).
+	measure 'Var. Atendimentos (mês vigente)' = LASTNONBLANKVALUE(Dim_Tempo[OrdemMes], [Var. Atendimentos (mês ant.)])
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente)
+		lineageTag: 26239cf1-cb8b-4c9a-9718-74d719f1d89b
+
+	/// KPI 'SLA médio' (Estratégica) e 'SLA atual' (Analítica) → SLA do último mês (ex.: Abril = 84%).
+	measure 'SLA médio (mês vigente)' = LASTNONBLANKVALUE(Dim_Tempo[OrdemMes], [SLA médio])
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente);Aba 2 · Visão Analítica\KPIs (mês vigente)
+		lineageTag: a7d969fe-b728-4c80-9ca5-fe3002da4af4
+
+	/// Delta do card 'SLA médio' → variação do último mês em p.p. (−5 p.p.).
+	measure 'Var. SLA (mês vigente, p.p.)' = LASTNONBLANKVALUE(Dim_Tempo[OrdemMes], [Var. SLA (p.p.)])
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente)
+		lineageTag: 1deb8690-487a-4c8a-835a-e48e1985a5d1
+
+	/// KPI 'Satisfação' (card) → satisfação do último mês (ex.: Abril = 82%).
+	measure 'Satisfação (mês vigente)' = LASTNONBLANKVALUE(Dim_Tempo[OrdemMes], [Satisfação])
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente)
+		lineageTag: 69bde6d4-a198-4446-8600-00cb76b6614c
+
+	/// Delta do card 'Satisfação' → variação do último mês em p.p. (−3 p.p.).
+	measure 'Var. Satisfação (mês vigente, p.p.)' = LASTNONBLANKVALUE(Dim_Tempo[OrdemMes], [Var. Satisfação (p.p.)])
+		formatString: 0.0%
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente)
+		lineageTag: 54c4d28f-6528-4a78-b1a2-fc21417b7b15
+
+	/// KPI 'Status operacional' (card) → semáforo baseado no SLA do último mês (Abril 84% = Crítico).
+	measure 'Status (mês vigente)' = IF(ISBLANK([SLA médio (mês vigente)]), BLANK(), IF([SLA médio (mês vigente)] < 0.85, "Crítico", IF([SLA médio (mês vigente)] < 0.90, "Atenção", "OK")))
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente);Aba 2 · Visão Analítica\KPIs (mês vigente)
+		lineageTag: 0094f810-ec74-4b2c-8c5a-d84adac2072a
+
+	/// Cor (hex) do KPI 'Status operacional' (mês vigente). Aplicar em: Cor da fonte → Formatação condicional → Valor do campo.
+	measure 'Status cor' = SWITCH([Status (mês vigente)], "Crítico", "#D0393B", "Atenção", "#C98500", "OK", "#0CA35A", "#8991A0")
+		displayFolder: Formatação (cores)
+		lineageTag: d933ae90-2401-4efe-b110-1c654c6241ee
+
+	/// Cor (hex) do Status por mês → usar na coluna 'Situação' da tabela 'Alertas de SLA'.
+	measure 'Status cor (por mês)' = SWITCH([Status operacional], "Crítico", "#D0393B", "Atenção", "#C98500", "OK", "#0CA35A", "#8991A0")
+		displayFolder: Formatação (cores)
+		lineageTag: 336d991e-d471-4820-82da-d75c995a3334
+
+	/// Cor do delta de SLA no card: vermelho se caiu, verde se subiu.
+	measure 'Var. SLA cor' = IF([Var. SLA (mês vigente, p.p.)] < 0, "#D0393B", "#0CA35A")
+		displayFolder: Formatação (cores)
+		lineageTag: 967913a1-51ea-4ef4-bc02-33543559cdc3
+
+	/// Cor do delta de Satisfação no card: vermelho se caiu, verde se subiu.
+	measure 'Var. Satisfacao cor' = IF([Var. Satisfação (mês vigente, p.p.)] < 0, "#D0393B", "#0CA35A")
+		displayFolder: Formatação (cores)
+		lineageTag: 785d3767-d7a8-4ff1-a94d-a797ad6b1800
+
+	/// Delta de Atendimentos = NEUTRO (cinza). Crescer volume não é bom nem ruim por si só neste painel (é o que pressiona o SLA). Não usar verde/vermelho aqui.
+	measure 'Var. Atendimentos cor' = "#5B6472"
+		displayFolder: Formatação (cores)
+		lineageTag: e0b82aee-5fb0-4d19-9b27-e21ffc1e45d8
+
+	/// Texto dinâmico do card Status (ex.: 'abril abaixo de 85%'). Substitui o texto fixo do mockup.
+	measure 'Status contexto (mês vigente)' =
+			VAR ultData = CALCULATE(MAX(Fato_Indicadores[PrimeiroDiaMes]))
+			VAR mesNome = FORMAT(ultData, "MMMM")
+			VAR sla = [SLA médio (mês vigente)]
+			RETURN mesNome & IF(sla < 0.85, " abaixo de 85%", IF(sla < 0.90, " abaixo da meta (90%)", " dentro da meta"))
+		displayFolder: Aba 1 · Visão Estratégica\KPIs (mês vigente)
+		lineageTag: e8cba271-0975-4b6a-a082-5d06e9ffded3
+
+	/// Cor das barras do 'Comparativo entre unidades' por desempenho: melhor (rank 1) verde, pior (rank máx) vermelho, demais azul.
+	measure 'Cor por desempenho (unidade)' =
+			VAR r = [Ranking por tempo (unidade)]
+			VAR pior = MAXX(ALL(Dim_Unidade[Unidade]), [Ranking por tempo (unidade)])
+			RETURN SWITCH(TRUE(), r = 1, "#0CA35A", r = pior, "#D0393B", "#2A5BD6")
+		displayFolder: Formatação (cores)
+		lineageTag: 65f3ccd4-081b-4bb9-96ea-8c4f680b2c1d
+
+	/// Sub-texto do card 'Melhor unidade' (ex.: '11,5h · ranking 1º').
+	measure 'Melhor unidade · detalhe' =
+			VAR minTempo = MINX(ALL(Dim_Unidade[Unidade]), [Tempo médio de resolução (h)])
+			RETURN IF(ISBLANK(minTempo), BLANK(), SUBSTITUTE(FORMAT(minTempo, "0.0"), ",0", "") & "h · ranking 1º")
+		displayFolder: Aba 2 · Visão Analítica\Detalhe dos cards
+		lineageTag: 1f02f6fd-afc8-4670-a618-9d61e9cc8df4
+
+	/// Sub-texto do card 'Pior unidade' (ex.: '30h · ranking 3º').
+	measure 'Pior unidade · detalhe' =
+			VAR maxTempo = MAXX(ALL(Dim_Unidade[Unidade]), [Tempo médio de resolução (h)])
+			VAR piorRank = MAXX(ALL(Dim_Unidade[Unidade]), [Ranking por tempo (unidade)])
+			RETURN IF(ISBLANK(maxTempo), BLANK(), SUBSTITUTE(FORMAT(maxTempo, "0.0"), ",0", "") & "h · ranking " & piorRank & "º")
+		displayFolder: Aba 2 · Visão Analítica\Detalhe dos cards
+		lineageTag: 6287f221-4593-4b5f-8ad2-1e592036054b
+
+	/// Sub-texto do card 'Tempo médio geral' (ex.: '3 unidades').
+	measure 'Qtd de unidades' =
+			VAR n = COUNTROWS(VALUES(Dim_Unidade[Unidade]))
+			RETURN n & IF(n = 1, " unidade", " unidades")
+		displayFolder: Aba 2 · Visão Analítica\Detalhe dos cards
+		lineageTag: 7b1af6a0-1075-494f-b5e8-9135ade097d3
+
+	/// Sub-texto do card 'SLA atual' (ex.: 'abr · crítico').
+	measure 'SLA atual · detalhe' =
+			VAR mes = LOWER(FORMAT(CALCULATE(MAX(Fato_Indicadores[PrimeiroDiaMes])), "mmm"))
+			VAR st = LOWER([Status (mês vigente)])
+			RETURN IF(ISBLANK(st), BLANK(), mes & " · " & st)
+		displayFolder: Aba 2 · Visão Analítica\Detalhe dos cards
+		lineageTag: 4e5215a4-77be-4120-940b-5f2fcb2a0c33
+
+	/// Cor do card 'Melhor unidade' = verde (sempre, é a melhor). Aplicar na cor da fonte → Valor do campo.
+	measure 'Melhor unidade cor' = "#0CA35A"
+		displayFolder: Formatação (cores)
+		lineageTag: 071327e6-5577-4ee7-a4f6-30168176a20e
+
+	/// Cor do card 'Pior unidade' = vermelho (sempre, é a pior). Aplicar na cor da fonte → Valor do campo.
+	measure 'Pior unidade cor' = "#D0393B"
+		displayFolder: Formatação (cores)
+		lineageTag: 5e22112f-6d59-44a3-8476-2ffa09207feb
+
+	/// Coluna 'Situação' da tabela 'Alertas de SLA' com bolinha (ex.: '● OK'). Colorir com 'Status cor (por mês)' → Cor da fonte → Valor do campo.
+	measure 'Situação (alerta)' = IF(ISBLANK([Status operacional]), BLANK(), UNICHAR(9679) & "  " & [Status operacional])
+		displayFolder: Aba 2 · Visão Analítica
+		lineageTag: 8712758e-3f67-4cb6-98c6-be076100791b
+
+	column 'Coluna 1'
+		dataType: string
+		isHidden
+		lineageTag: 6b311c9f-ad7c-4405-bde6-c288938776cd
+		summarizeBy: none
+		sourceColumn: Coluna 1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				  Origem = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t])
+				in
+				  Origem
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

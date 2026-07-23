@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise de Negócio</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:#f6f7f9; color:#1b2330; }
+  .wrap { padding:20px 24px 28px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#2a5bd6; }
+  h1 { font-size:22px; margin:4px 0 2px; font-weight:600; }
+  .lead { font-size:13px; color:#8991a0; margin:6px 0 18px; max-width:95ch; line-height:1.5; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:820px){ .grid { grid-template-columns:1fr; } }
+  .card { background:#fff; border:1px solid rgba(27,35,48,.09); border-radius:8px; padding:14px 16px 16px; box-shadow:0 1px 2px rgba(20,26,37,.04); }
+  .chead { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .chead h3 { margin:0; font-size:15px; font-weight:600; }
+  .tag { font-size:11px; font-weight:700; color:#2a5bd6; background:#eaf0fd; border:1px solid rgba(27,35,48,.09); padding:2px 8px; border-radius:20px; }
+  .sub { font-size:12.5px; color:#5b6472; margin:0 0 10px; line-height:1.5; }
+  ul.list { list-style:none; margin:0; padding:0; }
+  ul.list li { position:relative; padding-left:16px; font-size:12.5px; color:#5b6472; line-height:1.5; margin-bottom:7px; }
+  ul.list li::before { content:""; position:absolute; left:2px; top:7px; width:6px; height:6px; border-radius:50%; background:#2a5bd6; }
+  ul.list b { color:#1b2330; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:right; font-size:12px; font-weight:600; color:#8991a0; padding:4px 6px 6px; border-bottom:1px solid rgba(27,35,48,.09); }
+  th:first-child { text-align:left; }
+  td { text-align:right; padding:5px 6px; border-bottom:1px solid #e7e9ee; }
+  td:first-child { text-align:left; font-weight:600; }
+  .exec h4 { margin:0 0 3px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#8991a0; }
+  .exec p { margin:0 0 10px; font-size:12.5px; color:#5b6472; line-height:1.5; }
+  .exec b { color:#1b2330; }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Partes 3 e 4 · Análise de Negócio</div>
+  <h1>Diagnóstico, investigação e leitura executiva</h1>
+  <p class="lead">Interpretação dos indicadores gerenciais consolidados: hipóteses, plano de investigação e recomendações para a liderança.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="chead"><h3>Base gerencial consolidada</h3><span class="tag">INDICADORES</span></div>
+      <p class="sub">Indicadores agregados que fundamentam a leitura executiva.</p>
+      <table>
+        <thead><tr><th>Mês</th><th>Atend.</th><th>SLA</th><th>Satisf.</th></tr></thead>
+        <tbody>
+          <tr><td>Jan</td><td>12.000</td><td>95%</td><td>90%</td></tr>
+          <tr><td>Fev</td><td>14.000</td><td>92%</td><td>88%</td></tr>
+          <tr><td>Mar</td><td>15.500</td><td>89%</td><td>85%</td></tr>
+          <tr><td>Abr</td><td>17.000</td><td>84%</td><td>82%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="chead"><h3>Hipóteses para o aumento do tempo médio</h3><span class="tag">Q7</span></div>
+      <ul class="list">
+        <li><b>Capacidade não escalou com a demanda</b> — volume cresce enquanto equipe e estrutura permanecem estáveis (hipótese mais forte).</li>
+        <li><b>Mudança no mix de atendimento</b> — maior proporção de casos complexos elevando a média.</li>
+        <li><b>Gargalo concentrado em uma unidade</b> distorcendo a média geral.</li>
+        <li><b>Fatores de equipe</b> — rotatividade, absenteísmo ou curva de aprendizado.</li>
+        <li><b>Mudança de processo/sistema</b> que adicionou etapas ao fluxo.</li>
+      </ul>
+      <p class="sub" style="margin-top:10px;"><b>Validação:</b> decompor por unidade/tipo, correlacionar volume × tempo e cruzar com capacidade. <b>Indicadores extras:</b> produtividade/profissional, ocupação, % dentro do SLA, retrabalho e backlog.</p>
+    </div>
+
+    <div class="card">
+      <div class="chead"><h3>Investigação de unidade com +25% no tempo</h3><span class="tag">Q8</span></div>
+      <ul class="list">
+        <li><b>Comparação dupla</b> — a unidade contra o próprio histórico e contra as demais no mesmo período.</li>
+        <li><b>Segmentação</b> do tempo por tipo, profissional e etapa do processo.</li>
+        <li><b>Dados</b> — atendimentos × mês × tipo, headcount/escala, volume vs. capacidade e retrabalho.</li>
+        <li><b>Apresentação</b> — resumo de 1 página com achado quantificado, causa-raiz e plano de ação com responsável e prazo.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="chead"><h3>Leitura executiva</h3><span class="tag">Q9</span></div>
+      <div class="exec">
+        <h4>Principais achados</h4><p>Volume <b>+41,7%</b> (12.000 → 17.000), SLA <b>−11 p.p.</b> (95% → 84%) e satisfação <b>−8 p.p.</b> (90% → 82%). Deterioração contínua; em abril o SLA entra em faixa crítica.</p>
+        <h4>Causas prováveis</h4><p>Capacidade operacional subdimensionada frente ao crescimento da demanda. A satisfação acompanha o SLA, indicando percepção direta do cliente.</p>
+        <h4>Impactos</h4><p>Risco de evasão e dano reputacional, exposição contratual por SLA abaixo da meta e pressão de custo por horas extras e retrabalho.</p>
+        <h4>Recomendações e plano de ação</h4><p><b>1.</b> Redistribuir capacidade para unidades e tipos críticos. <b>2.</b> Dimensionar equipe pela demanda projetada. <b>3.</b> Ativar alerta automático de SLA &lt; 90%. <b>4.</b> Acompanhar Volume × SLA × Satisfação quinzenalmente.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>
